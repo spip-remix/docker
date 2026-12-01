@@ -7,9 +7,13 @@ Please note we have a code of conduct, please follow it in all your interactions
 
 ## Pull Request Process
 
-1. Update the CHANGELOG.md and README.md with details of changes to the interface, this includes new filters, models, etc.
-2. Increase the version numbers in any examples files and the CHANGELOG to the new version that this
-   Pull Request would represent. The versioning scheme we use is [SemVer](http://semver.org/).
+1. Add the notable changes to the "Unreleased" section of [CHANGELOG.md](CHANGELOG.md), and update the README.md
+   and the Docker Hub overviews (`docs/hub/*.md`) when the usage changes. The patches of PHP, Xdebug and Composer
+   proposed by Renovate need no entry.
+2. A change of `spip/docs` (tools, scripts, Makefile) makes a new version of the image
+   ([SemVer](https://semver.org/)): change `DOCS.version` in `docker-bake.hcl`, run `docs/hub/tags.sh`, and move
+   its entries from "Unreleased" to a new version in the "spip/docs" part of the changelog. The changes of the PHP
+   images and of the repository go to a dated entry in the "PHP images and repository" part.
 3. You may merge the Pull Request in once you have the sign-off of at least one other developer, or if you
    do not have permission to do that, you may request a second reviewer to merge it for you.
 

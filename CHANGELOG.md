@@ -1,0 +1,63 @@
+# Changelog
+
+All notable changes of the images built from this repository are documented in this file,
+following [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
+
+- **spip/docs** has its own version ([SemVer](https://semver.org/)), which is its tag on Docker Hub,
+- **PHP images** (`spip/tools`, `spip/fpm`, `spip/apache`) follow the PHP versions: their entries are dated.
+  The patches of PHP, Xdebug and Composer proposed by Renovate are not listed: see the "Supported tags"
+  tables of the Docker Hub overviews.
+
+## Unreleased
+
+## spip/docs
+
+### 1.1.0 - 2026-12-01
+
+#### Added
+
+- Makefile for local use (`/Makefile`): `help` (default), `build`, `serve`, `clean`, `lint`, `lint-fix`,
+  variables `CONFIG`, `DOCS`, `SITE` and `PORT` ([#201](https://github.com/spip-remix/docker/issues/201)),
+- pymarkdown 0.9.42, with a default configuration when the project has no `.pymarkdown.json`,
+- `make` in the image.
+
+#### Changed
+
+- Entry point: a target of the Makefile, otherwise a command of the image. `spip/docs:1 zensical build --strict`
+  works as in 1.0.0, and the `spip-docs` GitLab CI component is not affected (`entrypoint: [""]`),
+- without argument, the image outputs the list of the targets instead of the version of Zensical.
+
+### 1.0.0 - 2026-12-01
+
+#### Added
+
+- Zensical 0.1.4 on Python 3.15 (Debian slim image),
+- scripts of the `spip-docs` GitLab CI component: `spip-docs-check-head`, `spip-docs-assemble`,
+  `spip-docs-publish` ([#193](https://github.com/spip-remix/docker/issues/193)).
+
+## PHP images and repository
+
+### 2026-12-01
+
+#### Added
+
+- Automatic builds with GitHub Actions: each platform on a native runner, published under the same tags
+  on merge, every Monday or manually, built without publication in pull requests
+  ([#195](https://github.com/spip-remix/docker/issues/195)),
+- Docker Hub overviews updated from `docs/hub/*.md` on merge,
+- version updates with Renovate ([#199](https://github.com/spip-remix/docker/issues/199)),
+- checks in pull requests: tables of tags up to date, new version of `spip/docs` when its tools change.
+
+#### Changed
+
+- All the images are described in `docker-bake.hcl` (Docker Buildx Bake), which replaces `build.sh`,
+  `docs-build.sh` and `versions.json`,
+- the images are rebuilt every Monday, to bring the fixes of the base images under the same tags.
+
+#### Fixed
+
+- Quotes around `$(pwd)` and `$SSH_AUTH_SOCK` in the `docker run` examples.
+
+### Before 2026-12-01
+
+See the [history of the repository](https://github.com/spip-remix/docker/commits/main/).
