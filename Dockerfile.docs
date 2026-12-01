@@ -1,5 +1,5 @@
 # spip/docs: Zensical and the scripts of the spip-docs GitLab CI component (spip-league/gitlab-ci).
-# Build with ./docs-build.sh
+# Build with: docker buildx bake docs
 ARG PYTHON=3.15
 FROM python:${PYTHON}-slim
 ARG PYTHON

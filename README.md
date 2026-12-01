@@ -2,20 +2,36 @@
 
 ## Build
 
+All the images are described in [`docker-bake.hcl`](./docker-bake.hcl): one entry per PHP version
+(`PHP_VERSIONS`), and the version of `spip/docs` (`DOCS`). Build them with [Docker Buildx Bake](https://docs.docker.com/build/bake/):
+
 ```bash
-./build.sh
-./build.sh apache
-./build.sh fpm
-./docs-build.sh        # spip/docs (Dockerfile.docs), local build
-./docs-build.sh push   # spip/docs, multi-platform build pushed to Docker Hub
+docker buildx bake --print                    # resolved configuration (JSON), nothing is built
+docker buildx bake                            # maintained images (PHP 8.2+) and spip/docs
+docker buildx bake legacy                     # PHP 7.4 to 8.1, only rebuilt on demand
+docker buildx bake tools-8-5 docs             # some images: <role>-<version>, docs
 ```
+
+The targets build for `linux/amd64` and `linux/arm64`. To test an image locally, build it for your platform only
+and load it:
+
+```bash
+docker buildx bake --set "*.platform=linux/arm64" --set "*.attest=" --load tools-8-5
+```
+
+- `--set` overrides a setting of `docker-bake.hcl` for this run only (`<target>.<setting>=<value>`, `*` for all targets),
+- `*.platform=linux/arm64`: your platform only. Use `linux/arm64` on Apple Silicon or another ARM machine,
+  `linux/amd64` on an Intel or AMD machine. A multi-platform image cannot be loaded in Docker, and the other platform
+  would be emulated (slow),
+- `*.attest=`: no provenance nor SBOM, which are only useful for the published images,
+- `--load`: loads the image in Docker, to run it with `docker run`.
 
 ## Docker Hub overviews
 
 The overview pages of [spip/tools](https://hub.docker.com/r/spip/tools), [spip/fpm](https://hub.docker.com/r/spip/fpm),
 [spip/apache](https://hub.docker.com/r/spip/apache) and [spip/docs](https://hub.docker.com/r/spip/docs) are kept in [`docs/hub/`](./docs/hub/).
-After a change in `versions.json`, regenerate their "Supported tags" tables with `docs/hub/tags.sh`.
-The tags of `spip/docs` (`docs-build.sh`) are maintained by hand in `docs/hub/docs.md`.
+After a change of the PHP versions in `docker-bake.hcl`, regenerate their "Supported tags" tables with `docs/hub/tags.sh`.
+The tags of `spip/docs` are maintained by hand in `docs/hub/docs.md`.
 
 ## Usage
 
@@ -86,7 +102,6 @@ Custom your own image:
 ```Dockerfile
 FROM spip/tools:<version>
 ENV COMPOSER_AUTH="{\"github-oauth\": {\"github.com\": \"xxxxx\"}, \"gitlab-token\": {\"gitlab.my.org\":\"xxxxx\"}}"
-COPY <my-tool>.make /build/makefiles
 RUN apk --no-cache add openssh git && \
     ssh-keyscan gitlab.my.org > /build/.ssh/known_host && \
     composer config --global gitlab-domains gitlab.my.org
@@ -105,10 +120,6 @@ docker run \
 
 ### V2
 
-- `phplint.exclude.lst` optional
-  - `parallel-lint --exclude src/templates --exclude tests/fixtures src tests`
-  - `parallel-lint --exclude "$(cat phplint.exclude.lst)"> $(cat phplint.lst)`
-- include /makefiles/*.make
 - deptrac
 - template config files + check command
 - src files hash(js turbo like)
@@ -122,7 +133,7 @@ docker run \
 
 Since PHP8.6, opcache is always present, pear is no more present.
 
-The official PHP 8.6 images no longer compile `mbstring` (it was enabled through pear before): it is added with the other extensions of `versions.json` (`exts`), in all images (tools, apache, fpm).
+The official PHP 8.6 images no longer compile `mbstring` (it was enabled through pear before): it is added with the other extensions of `docker-bake.hcl` (`exts`), in all images (tools, apache, fpm).
 
 The official `php:8.6-cli-alpine` image is built with ZTS (`PHP_ZTS=1`), unlike PHP 8.5 and earlier (NTS).
 
