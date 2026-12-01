@@ -13,13 +13,13 @@ cd "$(dirname "$0")/../.."
 
 BAKE="$(docker buildx bake --print maintained docs 2>/dev/null)"
 
-# Table of spip/docs: tags, Zensical and Python versions.
+# Table of spip/docs: tags, Zensical, pymarkdown and Python versions.
 docs_table() {
     jq -r '
         .target.docs
-        | "| Tags | Zensical | Python |\n|---|---|---|",
+        | "| Tags | Zensical | pymarkdown | Python |\n|---|---|---|---|",
           "| " + (.tags | map("`" + split(":")[1] + "`") | reverse | join(", "))
-            + " | " + .args.ZENSICAL + " | " + .args.PYTHON + " |"
+            + " | " + .args.ZENSICAL + " | " + .args.PYMARKDOWN + " | " + .args.PYTHON + " |"
     ' <<< "${BAKE}"
 }
 

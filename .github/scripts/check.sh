@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Checks of a pull request, for .github/workflows/images.yml:
 #   1. the "Supported tags" tables of docs/hub/*.md match docker-bake.hcl,
-#   2. a new Zensical or Python in spip/docs comes with a new version of the image.
+#   2. a new Zensical, pymarkdown or Python in spip/docs comes with a new version of the image.
 #
 # Environment:
 #   BASE  commit to compare with (check 2)
@@ -34,8 +34,8 @@ if git show "${BASE:?}:docker-bake.hcl" >"$TMP/base.hcl" 2>/dev/null; then
         --argjson old "$(docs_args "$TMP/base.hcl")" \
         --argjson new "$(docs_args docker-bake.hcl)" '
         $old.VERSION != $new.VERSION
-        or ($old.ZENSICAL == $new.ZENSICAL and $old.PYTHON == $new.PYTHON)' >/dev/null; then
-        echo "::error::Zensical or Python changed in spip/docs: change also its version (DOCS.version in docker-bake.hcl)."
+        or ($old | {ZENSICAL, PYMARKDOWN, PYTHON}) == ($new | {ZENSICAL, PYMARKDOWN, PYTHON})' >/dev/null; then
+        echo "::error::Zensical, pymarkdown or Python changed in spip/docs: change also its version (DOCS.version in docker-bake.hcl)."
         STATUS=1
     fi
 fi

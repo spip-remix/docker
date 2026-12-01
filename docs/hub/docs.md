@@ -1,26 +1,28 @@
 # spip/docs
 
-Documentation container for SPIP projects: [Zensical](https://zensical.org/) and the scripts of the
+Documentation container for SPIP projects: [Zensical](https://zensical.org/), the scripts of the
 `spip-docs` GitLab CI component, which builds documentation sites and publishes them on GitLab Pages
-(`pages.spip.net`).
+(`pages.spip.net`), and a Makefile to build, preview and check a documentation locally.
 
 Source, issues and build script: [github.com/spip-remix/docker](https://github.com/spip-remix/docker)
 
 ## Supported tags
 
 <!-- tags:start -->
-| Tags | Zensical | Python |
-|---|---|---|
-| `1`, `1.0`, `1.0.0` | 0.1.4 | 3.15 |
+| Tags | Zensical | pymarkdown | Python |
+|---|---|---|---|
+| `1`, `1.1`, `1.1.0` | 0.1.4 | 0.9.42 | 3.15 |
 <!-- tags:end -->
 
 The tag is the version of the image: a new Zensical version or a change in the scripts makes a new
-image version. The versions of Zensical and Python are also in the image labels
-(`net.spip.docs.zensical`, `net.spip.docs.python`).
+image version. The versions of Zensical, pymarkdown and Python are also in the image labels
+(`net.spip.docs.zensical`, `net.spip.docs.pymarkdown`, `net.spip.docs.python`).
 
 ## What's inside
 
-- Python (Debian slim image) and Zensical,
+- Python (Debian slim image), Zensical, and [pymarkdown](https://github.com/jackdewinter/pymarkdown)
+  to check the Markdown files,
+- a Makefile (`/Makefile`) for local use, see below,
 - `spip-docs-check-head`: exits with code 75 when the commit of the pipeline is no longer the head of
   the default branch, so that an older pipeline does not overwrite the site of a newer one,
 - `spip-docs-assemble`: assembles the documentation of several branches into one site, with
@@ -42,21 +44,38 @@ include:
 
 ## Locally
 
-Mount your project in `/build/app`:
+Mount your project in `/build/app`, and give the targets of the Makefile:
 
 ```bash
-docker run --rm -v "$(pwd)":/build/app spip/docs:1 zensical build --strict
-docker run --rm -it -p 8000:8000 -v "$(pwd)":/build/app spip/docs:1 zensical serve -a 0.0.0.0:8000
+docker run --rm -v "$(pwd)":/build/app spip/docs:1                # list of the targets
+docker run --rm -v "$(pwd)":/build/app spip/docs:1 build          # same check as the CI
+docker run --rm -it -p 8000:8000 -v "$(pwd)":/build/app spip/docs:1 serve   # http://localhost:8000/
+docker run --rm -v "$(pwd)":/build/app spip/docs:1 lint           # check the Markdown files
 ```
 
-Local shortcuts:
+| Target | Does |
+|---|---|
+| `help` | lists the targets (default) |
+| `build` | builds the site: `zensical build --strict` |
+| `serve` | previews the site on port 8000 (publish it with `-it -p 8000:8000`) |
+| `clean` | removes the built site (`site/`) |
+| `lint` | checks the Markdown files of `docs/` with pymarkdown |
+| `lint-fix` | fixes what pymarkdown can fix, then checks again |
+
+Variables: `CONFIG` (configuration file of Zensical, `zensical.toml` by default), `DOCS` (Markdown
+files, `docs`), `SITE` (built site, `site`), for example `spip/docs:1 CONFIG=zensical-fr.toml build`.
+`lint` uses the `.pymarkdown.json` of the project, or a default of the image (lines of 160 characters,
+code blocks and HTML allowed).
+
+The commands of the image still work as in version 1.0: `spip/docs:1 zensical build --strict`.
+
+Local shortcut:
 
 ```bash
-alias spip-docs='docker run --rm -v "$(pwd)":/build/app spip/docs:1'
-alias spip-docs-serve='docker run --rm -it -p 8000:8000 -v "$(pwd)":/build/app spip/docs:1 zensical serve -a 0.0.0.0:8000'
+alias spip-docs='docker run --rm -it -p 8000:8000 -v "$(pwd)":/build/app spip/docs:1'
 
-spip-docs zensical build --strict   # same check as the CI
-spip-docs-serve                     # preview on http://localhost:8000/
+spip-docs build lint   # same checks as the CI, and the Markdown files
+spip-docs serve        # preview on http://localhost:8000/
 ```
 
-Add them to your `~/.zshrc` or `~/.bashrc` to keep them.
+Add it to your `~/.zshrc` or `~/.bashrc` to keep it.
