@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Regenerates the "Supported tags" tables of the Docker Hub overviews (docs/hub/*.md)
-# from versions.json, between the <!-- tags:start --> and <!-- tags:end --> markers.
+# from docker-bake.hcl, between the <!-- tags:start --> and <!-- tags:end --> markers.
 #
-# Only the maintained versions (8.2+, the ones checked by build.sh) are listed:
+# Only the maintained versions (group "maintained" of docker-bake.hcl) are listed:
 # older tags stay on Docker Hub but are not rebuilt anymore.
 #
 # Usage: docs/hub/tags.sh
@@ -11,9 +11,19 @@ set -euo pipefail
 
 cd "$(dirname "$0")/../.."
 
+BAKE="$(docker buildx bake --print maintained 2>/dev/null)"
+
 table() {
     jq -r --arg role "$1" '
-        map(select((.version | split(".") | map(tonumber? // 0)) >= [8, 2]))
+        [.target | to_entries[] | select(.key | startswith($role + "-")) | .value
+            | {
+                version: (.tags[0] | split(":")[1]),
+                php: .args.PHP,
+                latest: (.tags | any(endswith(":latest"))),
+                xdebug: (.args.XDEBUG // "0"),
+                pcov: ((.args.EXTRA_EXTS // "") + " " + (.args.PIE_EXTS // "") | test("pcov"))
+              }]
+        | sort_by(.version | split(".") | map(tonumber? // 0))
         | reverse
         | (if $role == "tools"
             then "| Tags | PHP | Notes |\n|---|---|---|"
@@ -26,12 +36,12 @@ table() {
               + (if $role == "tools" then "" else " | " + (if .xdebug == "0" then "not available yet" else .xdebug end) end)
               + " | " + ([
                   (if $zts then "ZTS build (official image)" else empty end),
-                  (if $role == "tools" and ((.cli_exts // []) + (.cli_pie // []) | map(select(test("pcov"))) | length) == 0
+                  (if $role == "tools" and (.pcov | not)
                     then "no pcov yet: no `test-coverage`" else empty end),
                   (if .latest then "default tag" else empty end)
                 ] | join(", "))
               + " |")
-    ' versions.json
+    ' <<< "${BAKE}"
 }
 
 for role in tools fpm apache; do

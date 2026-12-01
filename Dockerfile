@@ -11,9 +11,9 @@ COPY --from=pie /pie /usr/local/bin/pie
 ARG MAKE=4.4
 ARG JQ=1.8
 ARG EXTS="gd zip opcache mysqli"
-# Extensions specific to the tools image (versions.json "cli_exts"): pcntl, pcov before PHP 8.1...
+# Extensions specific to the tools image (docker-bake.hcl "cli_exts"): pcntl, pcov before PHP 8.1...
 ARG EXTRA_EXTS=""
-# PECL extensions installed with PIE, PHP 8.1+ (versions.json "cli_pie")
+# PECL extensions installed with PIE, PHP 8.1+ (docker-bake.hcl "cli_pie")
 ARG PIE_EXTS=""
 ARG TOOLS
 ENV EXTS=${EXTS}
