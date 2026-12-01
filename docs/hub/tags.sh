@@ -2,8 +2,8 @@
 # Regenerates the "Supported tags" tables of the Docker Hub overviews (docs/hub/*.md)
 # from docker-bake.hcl, between the <!-- tags:start --> and <!-- tags:end --> markers.
 #
-# Only the maintained versions (group "maintained" of docker-bake.hcl) are listed:
-# older tags stay on Docker Hub but are not rebuilt anymore.
+# Only the maintained versions (group "maintained" of docker-bake.hcl) and the current
+# version of spip/docs are listed: older tags stay on Docker Hub but are not rebuilt anymore.
 #
 # Usage: docs/hub/tags.sh
 
@@ -11,7 +11,17 @@ set -euo pipefail
 
 cd "$(dirname "$0")/../.."
 
-BAKE="$(docker buildx bake --print maintained 2>/dev/null)"
+BAKE="$(docker buildx bake --print maintained docs 2>/dev/null)"
+
+# Table of spip/docs: tags, Zensical and Python versions.
+docs_table() {
+    jq -r '
+        .target.docs
+        | "| Tags | Zensical | Python |\n|---|---|---|",
+          "| " + (.tags | map("`" + split(":")[1] + "`") | reverse | join(", "))
+            + " | " + .args.ZENSICAL + " | " + .args.PYTHON + " |"
+    ' <<< "${BAKE}"
+}
 
 table() {
     jq -r --arg role "$1" '
@@ -44,10 +54,10 @@ table() {
     ' <<< "${BAKE}"
 }
 
-for role in tools fpm apache; do
+for role in tools fpm apache docs; do
     file="docs/hub/${role}.md"
     tmp="$(mktemp)"
-    table "${role}" > "${tmp}.table"
+    if [ "${role}" = docs ]; then docs_table; else table "${role}"; fi > "${tmp}.table"
     awk -v table="${tmp}.table" '
         /<!-- tags:start -->/ { print; while ((getline line < table) > 0) print line; skip = 1; next }
         /<!-- tags:end -->/ { skip = 0 }

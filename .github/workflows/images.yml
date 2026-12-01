@@ -81,6 +81,20 @@ jobs:
           PUBLISH: ${{ steps.publish.outputs.publish }}
           TARGETS: ${{ steps.targets.outputs.targets }}
 
+  # Tables of tags of docs/hub/*.md, version of spip/docs (.github/scripts/check.sh).
+  check:
+    name: Checks
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - run: .github/scripts/check.sh
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+
   build:
     name: ${{ matrix.target }} (${{ matrix.arch }})
     needs: prepare

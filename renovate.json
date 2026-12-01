@@ -1,0 +1,83 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "description": "Versions used by the images (docker-bake.hcl, Dockerfile) and the actions of the workflows, proposed on weekends, before the weekly rebuild of Monday.",
+  "extends": ["config:recommended", "schedule:weekends"],
+  "labels": ["dependencies"],
+  "customManagers": [
+    {
+      "customType": "regex",
+      "description": "Exact PHP versions of docker-bake.hcl",
+      "managerFilePatterns": ["/^docker-bake\\.hcl$/"],
+      "matchStrings": ["\\bphp = \"(?<currentValue>\\d+\\.\\d+\\.\\d+)\""],
+      "depNameTemplate": "php",
+      "datasourceTemplate": "docker"
+    },
+    {
+      "customType": "regex",
+      "description": "Xdebug of the web images, in docker-bake.hcl",
+      "managerFilePatterns": ["/^docker-bake\\.hcl$/"],
+      "matchStrings": ["\\bxdebug = \"(?<currentValue>\\d+\\.\\d+\\.\\d+)\""],
+      "depNameTemplate": "xdebug/xdebug",
+      "datasourceTemplate": "github-tags"
+    },
+    {
+      "customType": "regex",
+      "description": "Zensical of spip/docs, in docker-bake.hcl",
+      "managerFilePatterns": ["/^docker-bake\\.hcl$/"],
+      "matchStrings": ["\\bzensical = \"(?<currentValue>[^\"]+)\""],
+      "depNameTemplate": "zensical",
+      "datasourceTemplate": "pypi"
+    },
+    {
+      "customType": "regex",
+      "description": "Python of spip/docs, in docker-bake.hcl",
+      "managerFilePatterns": ["/^docker-bake\\.hcl$/"],
+      "matchStrings": ["\\bpython = \"(?<currentValue>[^\"]+)\""],
+      "depNameTemplate": "python",
+      "datasourceTemplate": "docker"
+    },
+    {
+      "customType": "regex",
+      "description": "Composer of spip/tools: default of the Dockerfile, used by the PHP 8.1+ images",
+      "managerFilePatterns": ["/^Dockerfile$/"],
+      "matchStrings": ["ARG COMPOSER=(?<currentValue>\\d+\\.\\d+\\.\\d+)"],
+      "depNameTemplate": "composer/composer",
+      "datasourceTemplate": "docker"
+    }
+  ],
+  "packageRules": [
+    {
+      "description": "PHP: patches only, a new minor version is a new entry of docker-bake.hcl",
+      "matchDepNames": ["php"],
+      "matchUpdateTypes": ["major", "minor"],
+      "enabled": false
+    },
+    {
+      "description": "PHP: legacy versions (5.6 to 8.1) not followed",
+      "matchDepNames": ["php"],
+      "matchCurrentVersion": "/^(5|7)\\.|^8\\.[01]\\./",
+      "enabled": false
+    },
+    {
+      "description": "Xdebug: versions of the legacy PHP versions (3.1 to 3.4) not followed",
+      "matchDepNames": ["xdebug/xdebug"],
+      "matchCurrentVersion": "/^3\\.[1-4]\\./",
+      "enabled": false
+    },
+    {
+      "description": "PHP images: spip/tools, spip/fpm, spip/apache",
+      "matchDepNames": ["php", "xdebug/xdebug", "composer/composer"],
+      "groupName": "PHP images"
+    },
+    {
+      "description": "spip/docs: change also DOCS.version in docker-bake.hcl",
+      "matchDepNames": ["zensical", "python"],
+      "groupName": "spip/docs"
+    },
+    {
+      "description": "Actions of the workflows",
+      "matchManagers": ["github-actions"],
+      "groupName": "GitHub Actions"
+    }
+  ]
+}

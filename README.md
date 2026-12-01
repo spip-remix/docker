@@ -41,12 +41,34 @@ GitHub runner (`linux/amd64` and `linux/arm64`), then publishes both under the s
 [`.github/scripts/targets.sh`](./.github/scripts/targets.sh) lists the affected images: the changed entries of
 `docker-bake.hcl`, and the files used by each image. The legacy versions are only rebuilt when their own entry changes.
 
+In a pull request, [`.github/scripts/check.sh`](./.github/scripts/check.sh) also checks that the tables of tags of
+the Docker Hub overviews are up to date, and that a new Zensical or Python in `spip/docs` comes with a new version
+of the image (`DOCS.version`).
+
+## Version updates
+
+[Renovate](https://docs.renovatebot.com/) ([`renovate.json`](./renovate.json)) opens pull requests on weekends,
+before the weekly rebuild, for:
+
+- the PHP patches of the maintained versions, Xdebug and Composer, grouped in one pull request ("PHP images"),
+- Zensical and Python of `spip/docs` ("spip/docs"),
+- the actions of the workflows ("GitHub Actions").
+
+A new minor version of PHP is not proposed: it is a new entry of `docker-bake.hcl`. The pull requests are merged by
+hand, since merging publishes the images. Before merging:
+
+- "PHP images": run `docs/hub/tags.sh` and commit the updated tables,
+- "spip/docs": change `DOCS.version` (the version of the image) according to the changes of Zensical, then run
+  `docs/hub/tags.sh`.
+
+The [Dependency Dashboard](https://github.com/spip-remix/docker/issues?q=is%3Aissue+%22Dependency+Dashboard%22) issue
+lists the followed versions and the pending updates.
+
 ## Docker Hub overviews
 
 The overview pages of [spip/tools](https://hub.docker.com/r/spip/tools), [spip/fpm](https://hub.docker.com/r/spip/fpm),
 [spip/apache](https://hub.docker.com/r/spip/apache) and [spip/docs](https://hub.docker.com/r/spip/docs) are kept in [`docs/hub/`](./docs/hub/).
-After a change of the PHP versions in `docker-bake.hcl`, regenerate their "Supported tags" tables with `docs/hub/tags.sh`.
-The tags of `spip/docs` are maintained by hand in `docs/hub/docs.md`.
+After a change of the versions in `docker-bake.hcl`, regenerate their "Supported tags" tables with `docs/hub/tags.sh`.
 
 ## Usage
 
