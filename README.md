@@ -54,6 +54,10 @@ before the weekly rebuild, for:
 - Zensical, pymarkdown and Python of `spip/docs` ("spip/docs"),
 - the actions of the workflows ("GitHub Actions").
 
+Renovate also updates the default values of the `ARG` of the Dockerfile (PHP, Composer, Python) in the same pull
+requests: they stay aligned with `docker-bake.hcl`. Composer comes only from the `Dockerfile` (`ARG COMPOSER`), as
+`docker-bake.hcl` keeps its default for PHP 8.1+.
+
 A new minor version of PHP is not proposed: it is a new entry of `docker-bake.hcl`. The pull requests are merged by
 hand, since merging publishes the images. Before merging:
 
