@@ -1,0 +1,34 @@
+#!/usr/bin/env python3
+"""Exit with code 75 when the pipeline commit is no longer the head of the default branch.
+
+Used by the pages job of the spip-docs GitLab CI component (spip-league/gitlab-ci), with
+allow_failure: exit_codes: [75], so that an older pipeline does not overwrite the site published
+by a newer one. The head is read through the Git HTTP protocol, with the credentials of
+CI_REPOSITORY_URL. If it cannot be read, the job publishes without checking (exit code 0).
+
+Environment: CI_REPOSITORY_URL, CI_DEFAULT_BRANCH, CI_COMMIT_SHA.
+"""
+import base64, os, re, sys, urllib.parse, urllib.request
+
+branch = os.environ["CI_DEFAULT_BRANCH"]
+url = urllib.parse.urlsplit(os.environ["CI_REPOSITORY_URL"])
+netloc = url.hostname + (f":{url.port}" if url.port else "")
+refs_url = urllib.parse.urlunsplit((url.scheme, netloc, url.path + "/info/refs", "service=git-upload-pack", ""))
+headers = {"User-Agent": "git/spip-docs"}
+if url.username:
+    credentials = f"{urllib.parse.unquote(url.username)}:{urllib.parse.unquote(url.password or '')}"
+    headers["Authorization"] = "Basic " + base64.b64encode(credentials.encode()).decode()
+try:
+    data = urllib.request.urlopen(urllib.request.Request(refs_url, headers=headers), timeout=30).read().decode("utf-8", "replace")
+except Exception as error:
+    print(f"Dernier commit de {branch} inconnu ({error}) : publication sans vérification.", file=sys.stderr)
+    sys.exit(0)
+head = None
+for line in data.split("\n"):
+    match = re.match(r"^(?:0000)?[0-9a-f]{4}([0-9a-f]{40}(?:[0-9a-f]{24})?) ([^\x00]+)", line)
+    if match and match.group(2) == f"refs/heads/{branch}":
+        head = match.group(1)
+if head and head != os.environ["CI_COMMIT_SHA"]:
+    print(f"{branch} a avancé ({head[:8]}) depuis ce pipeline ({os.environ['CI_COMMIT_SHA'][:8]}) : pas de publication, le pipeline suivant publiera.")
+    sys.exit(75)
+print(f"{os.environ['CI_COMMIT_SHA'][:8]} est le dernier commit de {branch} : publication.")

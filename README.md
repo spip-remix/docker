@@ -6,13 +6,16 @@
 ./build.sh
 ./build.sh apache
 ./build.sh fpm
+./docs-build.sh        # spip/docs (Dockerfile.docs), local build
+./docs-build.sh push   # spip/docs, multi-platform build pushed to Docker Hub
 ```
 
 ## Docker Hub overviews
 
-The overview pages of [spip/tools](https://hub.docker.com/r/spip/tools), [spip/fpm](https://hub.docker.com/r/spip/fpm)
-and [spip/apache](https://hub.docker.com/r/spip/apache) are kept in [`docs/hub/`](./docs/hub/).
+The overview pages of [spip/tools](https://hub.docker.com/r/spip/tools), [spip/fpm](https://hub.docker.com/r/spip/fpm),
+[spip/apache](https://hub.docker.com/r/spip/apache) and [spip/docs](https://hub.docker.com/r/spip/docs) are kept in [`docs/hub/`](./docs/hub/).
 After a change in `versions.json`, regenerate their "Supported tags" tables with `docs/hub/tags.sh`.
+The tags of `spip/docs` (`docs-build.sh`) are maintained by hand in `docs/hub/docs.md`.
 
 ## Usage
 

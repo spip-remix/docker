@@ -1,0 +1,24 @@
+#!/usr/bin/env python3
+"""Trigger a pipeline on the default branch, to republish the documentation site.
+
+Used by the docs:publish job of the spip-docs GitLab CI component (spip-league/gitlab-ci).
+A trigger job cannot target its own project: the pipeline trigger API is called with the
+job token instead, and the new pipeline gets the "pipeline" source.
+
+Environment: CI_API_V4_URL, CI_PROJECT_ID, CI_JOB_TOKEN, CI_DEFAULT_BRANCH.
+"""
+import json, os, sys, urllib.error, urllib.parse, urllib.request
+
+url = "{}/projects/{}/trigger/pipeline".format(os.environ["CI_API_V4_URL"], os.environ["CI_PROJECT_ID"])
+data = urllib.parse.urlencode({
+    "token": os.environ["CI_JOB_TOKEN"],
+    "ref": os.environ["CI_DEFAULT_BRANCH"],
+    "variables[SPIP_QA_DISABLED]": "true",
+}).encode()
+try:
+    with urllib.request.urlopen(urllib.request.Request(url, data=data), timeout=60) as response:
+        pipeline = json.load(response)
+except urllib.error.HTTPError as error:
+    print(f"Pipeline non créé sur {os.environ['CI_DEFAULT_BRANCH']} ({error.code}) : {error.read().decode()}", file=sys.stderr)
+    sys.exit(1)
+print(f"Pipeline {pipeline['id']} créé sur {pipeline['ref']} : {pipeline['web_url']}")
