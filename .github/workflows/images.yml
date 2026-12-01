@@ -1,0 +1,196 @@
+# Builds the images of docker-bake.hcl, each platform on a native runner, then publishes
+# them on Docker Hub under the same tags (multi-platform images).
+#
+#   pull request   affected images, built but not published (control build of 4 images
+#                  when this workflow or its scripts change)
+#   push on main   affected images, published, and changed Docker Hub overviews
+#   weekly         maintained images and spip/docs, rebuilt without cache and published
+#                  (fixes of the base images under the same tags)
+#   manual         chosen targets or groups, published on demand (from main only)
+#
+# Secrets: DOCKERHUB_USERNAME (organization: spip) and DOCKERHUB_TOKEN (organization
+# access token: "Image Push" and "Repository Edit" on the repositories).
+
+name: Images
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "0 4 * * 1" # Monday, 4:00 UTC
+  workflow_dispatch:
+    inputs:
+      targets:
+        description: Targets or groups of docker-bake.hcl, space separated (tools-8-5, docs, maintained, legacy, default)
+        required: true
+        default: default
+      publish:
+        description: Publish the images on Docker Hub (from main only)
+        type: boolean
+        default: false
+      overviews:
+        description: Update the Docker Hub overviews from docs/hub/ (from main only)
+        type: boolean
+        default: false
+
+concurrency:
+  group: images-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+jobs:
+  prepare:
+    name: Targets
+    runs-on: ubuntu-latest
+    outputs:
+      targets: ${{ steps.targets.outputs.targets }}
+      build: ${{ steps.targets.outputs.build }}
+      overviews: ${{ steps.targets.outputs.overviews }}
+      publish: ${{ steps.publish.outputs.publish }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - id: targets
+        run: .github/scripts/targets.sh
+        env:
+          EVENT: ${{ github.event_name }}
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+          HEAD: ${{ github.sha }}
+          REQUESTED: ${{ inputs.targets }}
+          OVERVIEWS: ${{ inputs.overviews }}
+
+      - id: publish
+        run: echo "publish=$PUBLISH" >>"$GITHUB_OUTPUT"
+        env:
+          PUBLISH: ${{ github.repository == 'spip-remix/docker' && github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'schedule' || inputs.publish == true) }}
+
+      - name: Summary
+        run: |
+          {
+            echo "Publish: $PUBLISH"
+            echo
+            jq -r '.[] | "- `\(.target)`: \(.tags | join(", "))"' <<<"$TARGETS"
+          } >>"$GITHUB_STEP_SUMMARY"
+        env:
+          PUBLISH: ${{ steps.publish.outputs.publish }}
+          TARGETS: ${{ steps.targets.outputs.targets }}
+
+  build:
+    name: ${{ matrix.target }} (${{ matrix.arch }})
+    needs: prepare
+    if: needs.prepare.outputs.build != '[]'
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.prepare.outputs.build) }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: docker/setup-buildx-action@v4
+
+      - if: needs.prepare.outputs.publish == 'true'
+        uses: docker/login-action@v4
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+      # Published: pushed without tag, by digest only; the merge job adds the tags.
+      - id: bake
+        uses: docker/bake-action@v7
+        with:
+          source: .
+          targets: ${{ matrix.target }}
+          no-cache: ${{ github.event_name == 'schedule' }}
+          set: |
+            *.platform=${{ matrix.platform }}
+            *.tags=
+            *.output=${{ needs.prepare.outputs.publish == 'true' && format('type=image,name={0},push-by-digest=true,name-canonical=true,push=true', matrix.image) || 'type=cacheonly' }}
+            *.cache-from=type=gha,scope=${{ matrix.target }}-${{ matrix.arch }}
+            *.cache-to=type=gha,mode=max,scope=${{ matrix.target }}-${{ matrix.arch }}
+
+      - if: needs.prepare.outputs.publish == 'true'
+        run: |
+          mkdir -p digests
+          touch "digests/${DIGEST#sha256:}"
+        env:
+          DIGEST: ${{ fromJSON(steps.bake.outputs.metadata)[matrix.target]['containerimage.digest'] }}
+
+      - if: needs.prepare.outputs.publish == 'true'
+        uses: actions/upload-artifact@v7
+        with:
+          name: digest-${{ matrix.target }}-${{ matrix.arch }}
+          path: digests/*
+          if-no-files-found: error
+          retention-days: 1
+
+  merge:
+    name: ${{ matrix.target }}
+    needs: [prepare, build]
+    # A failed build only blocks its own image.
+    if: ${{ !cancelled() && needs.prepare.outputs.publish == 'true' && needs.prepare.outputs.targets != '[]' }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.prepare.outputs.targets) }}
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: digest-${{ matrix.target }}-*
+          path: digests
+          merge-multiple: true
+
+      - uses: docker/setup-buildx-action@v4
+
+      - uses: docker/login-action@v4
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+      - name: Tag the multi-platform image
+        working-directory: digests
+        run: |
+          count="$(find . -type f | wc -l)"
+          if [ "$count" -ne "$PLATFORMS" ]; then
+            echo "::error::$TARGET: $count image(s) built for $PLATFORMS platform(s), not published"
+            exit 1
+          fi
+          tags=()
+          for tag in $TAGS; do tags+=(--tag "$tag"); done
+          # shellcheck disable=SC2046 # one argument per digest
+          docker buildx imagetools create "${tags[@]}" $(printf "$IMAGE@sha256:%s " *)
+        env:
+          TARGET: ${{ matrix.target }}
+          IMAGE: ${{ matrix.image }}
+          TAGS: ${{ join(matrix.tags, ' ') }}
+          PLATFORMS: ${{ matrix.platforms }}
+
+      - name: Inspect
+        run: docker buildx imagetools inspect "$TAG"
+        env:
+          TAG: ${{ matrix.tags[0] }}
+
+  overviews:
+    name: Overview ${{ matrix.repository }}
+    needs: prepare
+    if: needs.prepare.outputs.overviews != '[]' && github.repository == 'spip-remix/docker' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        repository: ${{ fromJSON(needs.prepare.outputs.overviews) }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - run: .github/scripts/hub-overview.sh "$REPOSITORY"
+        env:
+          REPOSITORY: ${{ matrix.repository }}
+          DOCKERHUB_USERNAME: ${{ secrets.DOCKERHUB_USERNAME }}
+          DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
