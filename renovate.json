@@ -1,6 +1,6 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "description": "Versions used by the images (docker-bake.hcl, Dockerfile) and the actions of the workflows, proposed on weekends, before the weekly rebuild of Monday.",
+  "description": "Versions used by the images (docker-bake.hcl, default values of the ARG of the Dockerfile, read by the dockerfile manager) and the actions of the workflows, proposed on weekends, before the weekly rebuild of Monday.",
   "extends": ["config:recommended", "schedule:weekends"],
   "labels": ["dependencies"],
   "customManagers": [
@@ -42,14 +42,6 @@
       "managerFilePatterns": ["/^docker-bake\\.hcl$/"],
       "matchStrings": ["\\bpython = \"(?<currentValue>[^\"]+)\""],
       "depNameTemplate": "python",
-      "datasourceTemplate": "docker"
-    },
-    {
-      "customType": "regex",
-      "description": "Composer of spip/tools: default of the Dockerfile, used by the PHP 8.1+ images",
-      "managerFilePatterns": ["/^Dockerfile$/"],
-      "matchStrings": ["ARG COMPOSER=(?<currentValue>\\d+\\.\\d+\\.\\d+)"],
-      "depNameTemplate": "composer/composer",
       "datasourceTemplate": "docker"
     }
   ],
