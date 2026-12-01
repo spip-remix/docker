@@ -71,7 +71,7 @@ affected() {
             Dockerfile.apache) roles+=(apache) ;;
             xdebug.ini) roles+=(fpm apache) ;;
             spip.ini) roles+=(tools fpm apache) ;;
-            Dockerfile.docs | spip-docs/*) roles+=(docs) ;;
+            Dockerfile.docs | Makefile.docs | pymarkdown.docs.json | spip-docs/*) roles+=(docs) ;;
             .github/workflows/images.yml | .github/scripts/*)
                 if [ "$EVENT" = pull_request ]; then printf '%s\n' "${CONTROL[@]}"; fi ;;
         esac

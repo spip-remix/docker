@@ -94,9 +94,9 @@ variable "PHP_VERSIONS" {
   ]
 }
 
-# spip/docs: Zensical and the scripts of the spip-docs GitLab CI component.
+# spip/docs: Zensical, pymarkdown, the scripts of the spip-docs GitLab CI component and a Makefile.
 variable "DOCS" {
-  default = { version = "1.0.0", zensical = "0.1.4", python = "3.15" }
+  default = { version = "1.1.0", zensical = "0.1.4", pymarkdown = "0.9.42", python = "3.15" }
 }
 
 # Tags of a PHP image: minor version, exact version, and latest if asked.
@@ -191,8 +191,9 @@ target "docs" {
     "${REGISTRY}/docs:${regex("^[0-9]+", DOCS.version)}",
   ]
   args = {
-    VERSION  = DOCS.version
-    ZENSICAL = DOCS.zensical
-    PYTHON   = DOCS.python
+    VERSION    = DOCS.version
+    ZENSICAL   = DOCS.zensical
+    PYMARKDOWN = DOCS.pymarkdown
+    PYTHON     = DOCS.python
   }
 }

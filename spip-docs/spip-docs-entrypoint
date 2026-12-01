@@ -1,0 +1,26 @@
+#!/bin/sh
+# Entry point of spip/docs: runs the targets of the Makefile, or a command of the image.
+#
+#   docker run … spip/docs:1                           help: list of the targets
+#   docker run … spip/docs:1 build serve               targets (make -f /Makefile build serve)
+#   docker run … spip/docs:1 CONFIG=zensical-fr.toml build
+#   docker run … spip/docs:1 zensical build --strict   a command, as in spip/docs 1.0.0
+#
+# The spip-docs GitLab CI component does not use it (entrypoint: [""]).
+
+set -e
+
+if [ $# -eq 0 ]; then
+    exec make -f /Makefile help
+fi
+
+case "$1" in
+    # make option or variable (CONFIG=…, -n)
+    -* | *=*) exec make -f /Makefile "$@" ;;
+esac
+
+# A target of the Makefile, otherwise a command.
+if grep -q -E "^$1:" /Makefile; then
+    exec make -f /Makefile "$@"
+fi
+exec "$@"

@@ -30,6 +30,14 @@
     },
     {
       "customType": "regex",
+      "description": "pymarkdown of spip/docs, in docker-bake.hcl",
+      "managerFilePatterns": ["/^docker-bake\\.hcl$/"],
+      "matchStrings": ["\\bpymarkdown = \"(?<currentValue>[^\"]+)\""],
+      "depNameTemplate": "pymarkdownlnt",
+      "datasourceTemplate": "pypi"
+    },
+    {
+      "customType": "regex",
       "description": "Python of spip/docs, in docker-bake.hcl",
       "managerFilePatterns": ["/^docker-bake\\.hcl$/"],
       "matchStrings": ["\\bpython = \"(?<currentValue>[^\"]+)\""],
@@ -71,7 +79,7 @@
     },
     {
       "description": "spip/docs: change also DOCS.version in docker-bake.hcl",
-      "matchDepNames": ["zensical", "python"],
+      "matchDepNames": ["zensical", "pymarkdownlnt", "python"],
       "groupName": "spip/docs"
     },
     {

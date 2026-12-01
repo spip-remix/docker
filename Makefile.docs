@@ -1,0 +1,45 @@
+# Makefile of spip/docs (/Makefile): build, preview and check a documentation locally.
+# Run through the entry point of the image: docker run … spip/docs:1 <target ...>
+
+.PHONY: help build serve lint lint-fix clean
+
+# Configuration file of Zensical, documentation sources and built site of the project.
+CONFIG ?= zensical.toml
+DOCS ?= docs
+SITE ?= site
+PORT ?= 8000
+
+# Configuration of pymarkdown: the one of the project, or the default of the image.
+PYMARKDOWN_CONFIG := $(firstword $(wildcard .pymarkdown.json) /usr/local/share/spip-docs/pymarkdown.json)
+
+## —— 📚 The spip/docs Makefile 📚 ——
+help: ## Outputs this help screen
+	@echo "spip/docs $(SPIP_DOCS_VERSION): Zensical $(ZENSICAL_VERSION), pymarkdown $(PYMARKDOWN_VERSION)"
+	@grep -E '(^[a-zA-Z0-9_-]+:.*?##.*$$)|(^##)' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}{printf "\033[32m%-30s\033[0m %s\n", $$1, $$2}' | sed -e 's/\[32m##/[33m/'
+
+$(CONFIG):
+	@echo "fichier $@ manquant (autre fichier : CONFIG=<fichier>)."
+	@false
+
+$(DOCS):
+	@echo "dossier $@ manquant (autre dossier : DOCS=<dossier>)."
+	@false
+
+## —— Site ——
+build: $(CONFIG) ## Builds the site, as the CI (zensical build --strict)
+	@zensical build --strict --config-file $(CONFIG)
+
+serve: $(CONFIG) ## Previews the site on http://localhost:8000/ (docker run -it -p 8000:8000)
+	@zensical serve --config-file $(CONFIG) --dev-addr 0.0.0.0:$(PORT)
+
+clean: ## Removes the built site
+	@rm -rf $(SITE)
+
+## —— Markdown ——
+lint: $(DOCS) ## Checks the Markdown files (pymarkdown, .pymarkdown.json of the project)
+	@pymarkdown --config $(PYMARKDOWN_CONFIG) scan -r $(DOCS)
+
+# Exit code 3 of "pymarkdown fix": files fixed. The check then lists what is left to fix by hand.
+lint-fix: $(DOCS) ## Fixes what pymarkdown can fix in the Markdown files, then checks them
+	@pymarkdown --config $(PYMARKDOWN_CONFIG) fix -r $(DOCS) || { rc=$$?; [ $$rc -eq 3 ] || exit $$rc; }
+	@pymarkdown --config $(PYMARKDOWN_CONFIG) scan -r $(DOCS)
