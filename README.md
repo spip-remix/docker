@@ -26,6 +26,21 @@ docker buildx bake --set "*.platform=linux/arm64" --set "*.attest=" --load tools
 - `*.attest=`: no provenance nor SBOM, which are only useful for the published images,
 - `--load`: loads the image in Docker, to run it with `docker run`.
 
+## Automatic builds
+
+The workflow [`.github/workflows/images.yml`](./.github/workflows/images.yml) builds each platform on a native
+GitHub runner (`linux/amd64` and `linux/arm64`), then publishes both under the same tags:
+
+- pull request: the images affected by the change are built, not published,
+- merge on `main`: the affected images are published, and the changed Docker Hub overviews are updated,
+- every Monday at 4:00 UTC: the maintained images and `spip/docs` are rebuilt without cache and published,
+  to bring the fixes of the base images under the same tags,
+- manually (**Run workflow**, from `main`): chosen targets or groups (`tools-8-5`, `legacy`…), published on demand,
+  and the overviews if asked.
+
+[`.github/scripts/targets.sh`](./.github/scripts/targets.sh) lists the affected images: the changed entries of
+`docker-bake.hcl`, and the files used by each image. The legacy versions are only rebuilt when their own entry changes.
+
 ## Docker Hub overviews
 
 The overview pages of [spip/tools](https://hub.docker.com/r/spip/tools), [spip/fpm](https://hub.docker.com/r/spip/fpm),
