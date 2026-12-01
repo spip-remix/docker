@@ -37,18 +37,18 @@ of the project (add the tools, or `spip-league/qa-tools`, to its `require-dev`).
 Locally:
 
 ```bash
-docker run --rm -v $(pwd):/build/app spip/tools:<version> # Display the commands list
+docker run --rm -v "$(pwd)":/build/app spip/tools:<version> # Display the commands list
 ```
 
-Example `docker run --rm -v $(pwd):/build/app spip/tools:8.2`:
+Example `docker run --rm -v "$(pwd)":/build/app spip/tools:8.2`:
 
 ![Help display](./docs/help.png)
 
 ```bash
-docker run --rm -v $(pwd):/build/app spip/tools:<version> <[command ...]>
+docker run --rm -v "$(pwd)":/build/app spip/tools:<version> <[command ...]>
 ```
 
-Example `docker run --rm -v $(pwd):/build/app spip/tools:8.5 clean lint analyze`:
+Example `docker run --rm -v "$(pwd)":/build/app spip/tools:8.5 clean lint analyze`:
 
 ```txt
 Looking for PHP syntax errors ...
@@ -59,7 +59,7 @@ Note: Using configuration file /build/app/phpstan.neon.dist.
 
 Local Shortcut
 
-`alias spip-tools='docker run --rm -v $(pwd):/build/app spip/tools'`
+`alias spip-tools='docker run --rm -v "$(pwd)":/build/app spip/tools'`
 
 ```bash
 spip-tools clean test
@@ -96,8 +96,8 @@ RUN apk --no-cache add openssh git && \
 docker run \
     --rm \
     -e SSH_AUTH_SOCK=/ssh-agent \
-    -v $(pwd):/build/app \
-    -v $SSH_AUTH_SOCK:/ssh-agent \
+    -v "$(pwd)":/build/app \
+    -v "$SSH_AUTH_SOCK":/ssh-agent \
     your/image:<version> <command>
 ```
 

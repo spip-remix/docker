@@ -32,7 +32,7 @@ These images are meant for development: do not use them in production.
 Mount your SPIP site in `/var/www/html` and publish port 80:
 
 ```bash
-docker run -d -p 8080:80 -v $(pwd):/var/www/html spip/apache:8.5
+docker run -d -p 8080:80 -v "$(pwd)":/var/www/html spip/apache:8.5
 ```
 
 The site is then available on <http://localhost:8080>.

@@ -67,14 +67,14 @@ composer require --dev spip-league/qa-tools
 Mount your project in `/build/app` and give the commands to run:
 
 ```bash
-docker run --rm -v $(pwd):/build/app spip/tools:8.5            # list the commands
-docker run --rm -v $(pwd):/build/app spip/tools:8.5 clean lint analyze test
+docker run --rm -v "$(pwd)":/build/app spip/tools:8.5            # list the commands
+docker run --rm -v "$(pwd)":/build/app spip/tools:8.5 clean lint analyze test
 ```
 
 A local shortcut:
 
 ```bash
-alias spip-tools='docker run --rm -v $(pwd):/build/app spip/tools'
+alias spip-tools='docker run --rm -v "$(pwd)":/build/app spip/tools'
 spip-tools clean test-coverage
 ```
 
@@ -116,7 +116,7 @@ Pass the Composer credentials at runtime rather than storing them in an image:
 ```bash
 docker run --rm \
     -e COMPOSER_AUTH='{"gitlab-token": {"gitlab.my.org": "xxxxx"}}' \
-    -v $(pwd):/build/app \
+    -v "$(pwd)":/build/app \
     spip/tools:8.5 audit
 ```
 
@@ -135,8 +135,8 @@ RUN mkdir -p /build/.ssh && \
 ```bash
 docker run --rm \
     -e SSH_AUTH_SOCK=/ssh-agent \
-    -v $SSH_AUTH_SOCK:/ssh-agent \
-    -v $(pwd):/build/app \
+    -v "$SSH_AUTH_SOCK":/ssh-agent \
+    -v "$(pwd)":/build/app \
     your/image:8.5 audit
 ```
 

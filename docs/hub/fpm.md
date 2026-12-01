@@ -32,7 +32,7 @@ These images are meant for development: do not use them in production.
 Mount your SPIP site in `/var/www/html`:
 
 ```bash
-docker run -d --name spip-fpm -v $(pwd):/var/www/html spip/fpm:8.5
+docker run -d --name spip-fpm -v "$(pwd)":/var/www/html spip/fpm:8.5
 ```
 
 With Docker Compose and nginx:
