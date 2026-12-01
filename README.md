@@ -102,7 +102,6 @@ Custom your own image:
 ```Dockerfile
 FROM spip/tools:<version>
 ENV COMPOSER_AUTH="{\"github-oauth\": {\"github.com\": \"xxxxx\"}, \"gitlab-token\": {\"gitlab.my.org\":\"xxxxx\"}}"
-COPY <my-tool>.make /build/makefiles
 RUN apk --no-cache add openssh git && \
     ssh-keyscan gitlab.my.org > /build/.ssh/known_host && \
     composer config --global gitlab-domains gitlab.my.org
@@ -121,10 +120,6 @@ docker run \
 
 ### V2
 
-- `phplint.exclude.lst` optional
-  - `parallel-lint --exclude src/templates --exclude tests/fixtures src tests`
-  - `parallel-lint --exclude "$(cat phplint.exclude.lst)"> $(cat phplint.lst)`
-- include /makefiles/*.make
 - deptrac
 - template config files + check command
 - src files hash(js turbo like)

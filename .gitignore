@@ -1,5 +1,4 @@
 /docker-compose.override.yml
 /.env
 /docker
-/makefiles
 /.envrc
