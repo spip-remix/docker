@@ -9,7 +9,8 @@
 #   manual         chosen targets or groups, published on demand (from main only)
 #
 # Secrets: DOCKERHUB_USERNAME (organization: spip) and DOCKERHUB_TOKEN (organization
-# access token: "Image Push" and "Repository Edit" on the repositories).
+# access token: "Image Push" and "Repository Edit" on the repositories, and "Read public
+# repositories" for the base images and the SBOM scanner of BuildKit).
 
 name: Images
 
@@ -155,8 +156,8 @@ jobs:
           password: ${{ secrets.DOCKERHUB_TOKEN }}
 
       - name: Tag the multi-platform image
-        working-directory: digests
         run: |
+          mkdir -p digests && cd digests
           count="$(find . -type f | wc -l)"
           if [ "$count" -ne "$PLATFORMS" ]; then
             echo "::error::$TARGET: $count image(s) built for $PLATFORMS platform(s), not published"
