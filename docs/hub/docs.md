@@ -8,9 +8,11 @@ Source, issues and build script: [github.com/spip-remix/docker](https://github.c
 
 ## Supported tags
 
+<!-- tags:start -->
 | Tags | Zensical | Python |
 |---|---|---|
 | `1`, `1.0`, `1.0.0` | 0.1.4 | 3.15 |
+<!-- tags:end -->
 
 The tag is the version of the image: a new Zensical version or a change in the scripts makes a new
 image version. The versions of Zensical and Python are also in the image labels
