@@ -10,6 +10,14 @@ following [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## Unreleased
 
+### spip/tools
+
+#### Changed
+
+- `clean` removes only the reports written by the Makefile (`build/*.json`, `build/*.xml`) and the PHPUnit cache
+  (`.phpunit.cache` or `build/.phpunit.cache`), then `build/` if it is empty, instead of the whole `build/`
+  directory, which may hold other things (built site, git worktrees…).
+
 ## spip/docs
 
 ### 1.1.0 - 2026-12-01
