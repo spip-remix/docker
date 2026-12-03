@@ -53,7 +53,7 @@ composer require --dev spip-league/qa-tools
 | `test-coverage` | PHPUnit + pcov | `phpunit.xml.dist` | `cobertura.xml` |
 | `outdated` | Composer | `composer.lock` (created if missing) | `gl-outdated.json` |
 | `audit` | Composer | `composer.lock` (created if missing) | `gl-audit.json` |
-| `clean` | | | removes `build/` |
+| `clean` | | | removes the reports above and the PHPUnit cache (`.phpunit.cache` or `build/.phpunit.cache`), then `build/` if it is empty |
 
 - `lint` checks the files listed in `phplint.lst`, or else the whole project (except `vendor`, `lang`,
   `node_modules`, `build`). `ecs.php` and `rector.php` are skipped: these tools may run on a newer PHP

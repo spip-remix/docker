@@ -1,13 +1,16 @@
 .PHONY: help clean lint audit outdated analyze refactor cs cs-fixer test test-coverage
 # Reports are always regenerated: a report written by a failed run must not make the next run a no-op.
-.PHONY: build/phplint.json build/phpstan.json build/php-cs-fixer.json build/junit.xml build/cobertura.xml build/gl-outdated.json build/gl-audit.json
+REPORTS := build/phplint.json build/phpstan.json build/php-cs-fixer.json build/junit.xml build/cobertura.xml build/gl-outdated.json build/gl-audit.json
+.PHONY: $(REPORTS)
 
 ## —— 🐿️  The SpipRemix Makefile 🐿️  ——
 help: ## Outputs this help screen
 	@grep -E '(^[a-zA-Z0-9_-]+:.*?##.*$$)|(^##)' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}{printf "\033[32m%-30s\033[0m %s\n", $$1, $$2}' | sed -e 's/\[32m##/[33m/'
 
-clean: ## Clean build directory
-	@rm -Rf build .phpunit.cache
+# Only the files written by this Makefile: build/ may hold other things (built site, git worktrees…).
+clean: ## Remove the reports and the PHPUnit cache
+	@rm -Rf $(REPORTS) $(addsuffix .tmp,$(REPORTS)) .phpunit.cache build/.phpunit.cache
+	@rmdir build 2>/dev/null || true
 
 # parallel-lint is the only global tool: it does not need a "composer install" of the project.
 /build/.composer/vendor/bin/parallel-lint:
