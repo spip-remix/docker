@@ -20,6 +20,12 @@ following [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## spip/docs
 
+### 1.2.1 - 2026-12-06
+
+#### Changed
+
+- Zensical 0.1.5 ([#208](https://github.com/spip-remix/docker/pull/208)).
+
 ### 1.2.0 - 2026-12-06
 
 #### Fixed

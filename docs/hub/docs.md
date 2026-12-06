@@ -11,7 +11,7 @@ Source, issues and build script: [github.com/spip-remix/docker](https://github.c
 <!-- tags:start -->
 | Tags | Zensical | pymarkdown | Python |
 |---|---|---|---|
-| `1`, `1.2`, `1.2.0` | 0.1.4 | 0.9.42 | 3.15 |
+| `1`, `1.2`, `1.2.1` | 0.1.5 | 0.9.42 | 3.15 |
 <!-- tags:end -->
 
 The tag is the version of the image: a new Zensical version or a change in the scripts makes a new
