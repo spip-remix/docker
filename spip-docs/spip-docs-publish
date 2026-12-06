@@ -5,16 +5,27 @@ Used by the docs:publish job of the spip-docs GitLab CI component (spip-league/g
 A trigger job cannot target its own project: the pipeline trigger API is called with the
 job token instead, and the new pipeline gets the "pipeline" source.
 
-Environment: CI_API_V4_URL, CI_PROJECT_ID, CI_JOB_TOKEN, CI_DEFAULT_BRANCH.
+With SPIP_DOCS_VERSION_JOB_ID (id of the docs:version job, from its dotenv report), the new
+pipeline also gets the branch and this id (SPIP_DOCS_VERSION_REF, SPIP_DOCS_VERSION_JOB_ID):
+spip-docs-assemble then takes the artifact of this job, not the one of the last successful
+pipeline of the branch, which is still running.
+
+Environment: CI_API_V4_URL, CI_PROJECT_ID, CI_JOB_TOKEN, CI_DEFAULT_BRANCH, CI_COMMIT_REF_NAME,
+SPIP_DOCS_VERSION_JOB_ID (optional).
 """
 import json, os, sys, urllib.error, urllib.parse, urllib.request
 
 url = "{}/projects/{}/trigger/pipeline".format(os.environ["CI_API_V4_URL"], os.environ["CI_PROJECT_ID"])
-data = urllib.parse.urlencode({
+fields = {
     "token": os.environ["CI_JOB_TOKEN"],
     "ref": os.environ["CI_DEFAULT_BRANCH"],
     "variables[SPIP_QA_DISABLED]": "true",
-}).encode()
+}
+job_id = os.environ.get("SPIP_DOCS_VERSION_JOB_ID", "").strip()
+if job_id:
+    fields["variables[SPIP_DOCS_VERSION_REF]"] = os.environ["CI_COMMIT_REF_NAME"]
+    fields["variables[SPIP_DOCS_VERSION_JOB_ID]"] = job_id
+data = urllib.parse.urlencode(fields).encode()
 try:
     with urllib.request.urlopen(urllib.request.Request(url, data=data), timeout=60) as response:
         pipeline = json.load(response)
