@@ -168,7 +168,6 @@ docker run \
 ### V3
 
 - "spip-cli"
-- "checkout"
 
 ### Notes
 
