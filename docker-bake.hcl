@@ -96,7 +96,7 @@ variable "PHP_VERSIONS" {
 
 # spip/docs: Zensical, pymarkdown, the scripts of the spip-docs GitLab CI component and a Makefile.
 variable "DOCS" {
-  default = { version = "1.2.0", zensical = "0.1.4", pymarkdown = "0.9.42", python = "3.15" }
+  default = { version = "1.2.1", zensical = "0.1.5", pymarkdown = "0.9.42", python = "3.15" }
 }
 
 # Tags of a PHP image: minor version, exact version, and latest if asked.
