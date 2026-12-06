@@ -20,6 +20,20 @@ following [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## spip/docs
 
+### 1.2.0 - 2026-12-06
+
+#### Fixed
+
+- In a multi-version site, a change in the documentation of a maintenance branch is published with the
+  build of this change, not with the one of the previous pipeline of the branch
+  ([spip-league/gitlab-ci#16](https://git.spip.net/spip-league/gitlab-ci/-/work_items/16)):
+  - `spip-docs-publish` passes the branch and the id of its `docs:version` job to the triggered pipeline
+    (`SPIP_DOCS_VERSION_REF`, `SPIP_DOCS_VERSION_JOB_ID`), when the component gives this id
+    (`SPIP_DOCS_VERSION_JOB_ID`, from the dotenv report of `docs:version`),
+  - `spip-docs-assemble` downloads the artifact of this job for this branch, and the one of the last
+    successful pipeline for the other branches, or when this artifact cannot be downloaded,
+  - without these variables, nothing changes.
+
 ### 1.1.0 - 2026-12-01
 
 #### Added

@@ -11,10 +11,14 @@ Site layout, in SPIP_DOCS_SITE_DIR:
   404.html        404 page of the default branch
 
 The build of the other branches comes from the docs:version artifact of their last successful
-pipeline, downloaded with the job token.
+pipeline, downloaded with the job token. For the branch that triggered this pipeline
+(SPIP_DOCS_VERSION_REF, set by spip-docs-publish), it comes from the artifact of its docs:version
+job (SPIP_DOCS_VERSION_JOB_ID): its pipeline is still running, so its last successful pipeline is
+the previous one. If this artifact cannot be downloaded, the last successful pipeline is used.
 
 Environment: SPIP_DOCS_SITE_DIR, SPIP_DOCS_VERSIONS (space separated branches), CI_DEFAULT_BRANCH,
-CI_API_V4_URL, CI_PROJECT_ID, CI_JOB_TOKEN.
+CI_API_V4_URL, CI_PROJECT_ID, CI_JOB_TOKEN, SPIP_DOCS_VERSION_REF and SPIP_DOCS_VERSION_JOB_ID
+(optional).
 """
 import io, json, os, shutil, sys, urllib.error, urllib.parse, urllib.request, zipfile
 from pathlib import Path
@@ -28,6 +32,28 @@ versions = os.environ["SPIP_DOCS_VERSIONS"].split()
 if default not in versions:
     versions.insert(0, default)
 
+api = "{}/projects/{}".format(os.environ["CI_API_V4_URL"], os.environ["CI_PROJECT_ID"])
+triggering_ref = os.environ.get("SPIP_DOCS_VERSION_REF", "").strip()
+triggering_job = os.environ.get("SPIP_DOCS_VERSION_JOB_ID", "").strip()
+
+
+def download(version):
+    """Return the docs:version artifact archive of a branch, or None."""
+    urls = []
+    if triggering_job and version == triggering_ref:
+        urls.append(f"{api}/jobs/{urllib.parse.quote(triggering_job, safe='')}/artifacts")
+    urls.append("{}/jobs/artifacts/{}/download?job={}".format(
+        api, urllib.parse.quote(version, safe=""), urllib.parse.quote("docs:version", safe="")
+    ))
+    for url in urls:
+        request = urllib.request.Request(url, headers={"JOB-TOKEN": os.environ["CI_JOB_TOKEN"]})
+        try:
+            return urllib.request.urlopen(request, timeout=60).read()
+        except urllib.error.HTTPError as error:
+            print(f"Version {version} : pas d'artefact docs:version à {url} ({error.code}).", file=sys.stderr)
+    return None
+
+
 out = Path(".spip-docs-public")
 tmp = Path(".spip-docs-tmp")
 for d in (out, tmp):
@@ -38,17 +64,9 @@ shutil.move(site, out / default)
 published = []
 for version in versions:
     if version != default:
-        url = "{}/projects/{}/jobs/artifacts/{}/download?job={}".format(
-            os.environ["CI_API_V4_URL"],
-            os.environ["CI_PROJECT_ID"],
-            urllib.parse.quote(version, safe=""),
-            urllib.parse.quote("docs:version", safe=""),
-        )
-        request = urllib.request.Request(url, headers={"JOB-TOKEN": os.environ["CI_JOB_TOKEN"]})
-        try:
-            data = urllib.request.urlopen(request, timeout=60).read()
-        except urllib.error.HTTPError as error:
-            print(f"Version {version} ignorée : pas d'artefact docs:version ({error.code}).", file=sys.stderr)
+        data = download(version)
+        if data is None:
+            print(f"Version {version} ignorée.", file=sys.stderr)
             continue
         with zipfile.ZipFile(io.BytesIO(data)) as archive:
             archive.extractall(tmp / version)

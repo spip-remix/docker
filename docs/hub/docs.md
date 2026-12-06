@@ -11,7 +11,7 @@ Source, issues and build script: [github.com/spip-remix/docker](https://github.c
 <!-- tags:start -->
 | Tags | Zensical | pymarkdown | Python |
 |---|---|---|---|
-| `1`, `1.1`, `1.1.0` | 0.1.4 | 0.9.42 | 3.15 |
+| `1`, `1.2`, `1.2.0` | 0.1.4 | 0.9.42 | 3.15 |
 <!-- tags:end -->
 
 The tag is the version of the image: a new Zensical version or a change in the scripts makes a new
@@ -28,7 +28,8 @@ image version. The versions of Zensical, pymarkdown and Python are also in the i
 - `spip-docs-assemble`: assembles the documentation of several branches into one site, with
   `versions.json` for the version selector of the theme, a redirection and a 404 page at the root,
 - `spip-docs-publish`: triggers a pipeline on the default branch, to republish the site after a change
-  in the documentation of another branch.
+  in the documentation of another branch, with the id of its `docs:version` job, so that the site gets
+  this build and not the one of the previous pipeline of the branch.
 
 The scripts read the GitLab CI predefined variables (`CI_*`) and the `SPIP_DOCS_*` variables set by
 the component. The container runs as root in `/build/app`, like the Python image.
