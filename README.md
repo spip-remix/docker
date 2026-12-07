@@ -33,7 +33,7 @@ GitHub runner (`linux/amd64` and `linux/arm64`), then publishes both under the s
 
 - pull request: the images affected by the change are built, not published,
 - merge on `main`: the affected images are published, and the changed Docker Hub overviews are updated,
-- every Monday at 4:00 UTC: the maintained images and `spip/docs` are rebuilt without cache and published,
+- every Monday at 4:17 UTC: the maintained images and `spip/docs` are rebuilt without cache and published,
   to bring the fixes of the base images under the same tags,
 - manually (**Run workflow**, from `main`): chosen targets or groups (`tools-8-5`, `legacy`…), published on demand,
   and the overviews if asked.
