@@ -19,7 +19,7 @@ on:
   push:
     branches: [main]
   schedule:
-    - cron: "0 4 * * 1" # Monday, 4:00 UTC
+    - cron: "17 4 * * 1" # Monday, 4:17 UTC (off the hour, fewer dropped runs)
   workflow_dispatch:
     inputs:
       targets:
