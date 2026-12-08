@@ -12,6 +12,11 @@ following [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### spip/tools
 
+#### Added
+
+- `sqlite3` command, to create and fill SQLite databases in CI jobs (integration tests of a SPIP site)
+  ([#212](https://github.com/spip-remix/docker/issues/212)).
+
 #### Changed
 
 - `clean` removes only the reports written by the Makefile (`build/*.json`, `build/*.xml`) and the PHPUnit cache

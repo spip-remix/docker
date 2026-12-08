@@ -78,7 +78,7 @@ After a change of the versions in `docker-bake.hcl`, regenerate their "Supported
 
 See [Versions](https://hub.docker.com/r/spip/tools/tags)
 
-`spip/tools` provides PHP, its extensions, Composer, `make`, `jq` and `parallel-lint`.
+`spip/tools` provides PHP, its extensions, Composer, `make`, `jq`, `sqlite3` and `parallel-lint`.
 The other QA tools (phpstan, ecs, rector, phpunit, php-cs-fixer) **come from the project**:
 the Makefile runs `composer install`, then uses `vendor/bin/<tool>`, so the versions are the ones
 of the project (add the tools, or `spip-league/qa-tools`, to its `require-dev`).
