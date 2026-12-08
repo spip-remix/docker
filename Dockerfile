@@ -19,7 +19,7 @@ ARG TOOLS
 ENV EXTS=${EXTS}
 
 COPY spip.ini ${PHP_INI_DIR}/conf.d/docker-php-ext-spip.ini
-RUN apk --no-cache add make=~${MAKE} jq=~${JQ} git && \
+RUN apk --no-cache add make=~${MAKE} jq=~${JQ} git sqlite && \
     ln -s "${PHP_INI_DIR}/php.ini-development" "${PHP_INI_DIR}/php.ini" && \
     install-php-extensions ${EXTS} ${EXTRA_EXTS} && \
     if [ -n "${PIE_EXTS}" ]; then \

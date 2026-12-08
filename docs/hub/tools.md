@@ -26,7 +26,7 @@ Source, issues and build scripts: [github.com/spip-remix/docker](https://github.
 
 - PHP (Alpine CLI image) with `gd`, `intl`, `zip`, `opcache`, `mysqli`, `pgsql`, `pdo_mysql`, `pdo_pgsql`,
   plus `pcntl` (PHPStan workers) and `pcov` (coverage, disabled by default)
-- Composer, `make`, `jq`, `git`
+- Composer, `make`, `jq`, `git`, `sqlite3`
 - `parallel-lint`, the only QA tool installed globally: `lint` works without a `composer install`
 - A Makefile (`/Makefile`), used as the entrypoint
 
