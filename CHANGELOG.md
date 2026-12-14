@@ -16,6 +16,7 @@ following [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 - `sqlite3` command, to create and fill SQLite databases in CI jobs (integration tests of a SPIP site)
   ([#212](https://github.com/spip-remix/docker/issues/212)).
+- `rg` command (ripgrep), a faster `grep` to search a project or the output of a CI job.
 
 #### Changed
 
