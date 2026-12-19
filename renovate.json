@@ -65,8 +65,8 @@
       "enabled": false
     },
     {
-      "description": "PHP images: spip/tools, spip/fpm, spip/apache",
-      "matchDepNames": ["php", "xdebug/xdebug", "composer/composer"],
+      "description": "PHP images: spip/tools, spip/fpm, spip/apache (PIE in spip/tools only)",
+      "matchDepNames": ["php", "xdebug/xdebug", "composer/composer", "ghcr.io/php/pie"],
       "groupName": "PHP images"
     },
     {

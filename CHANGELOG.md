@@ -5,7 +5,7 @@ following [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 - **spip/docs** has its own version ([SemVer](https://semver.org/)), which is its tag on Docker Hub,
 - **PHP images** (`spip/tools`, `spip/fpm`, `spip/apache`) follow the PHP versions: their entries are dated.
-  The patches of PHP, Xdebug and Composer proposed by Renovate are not listed: see the "Supported tags"
+  The patches of PHP, Xdebug, Composer and PIE proposed by Renovate are not listed: see the "Supported tags"
   tables of the Docker Hub overviews.
 
 ## Unreleased
@@ -19,6 +19,7 @@ following [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 #### Changed
 
+- PIE has a fixed version (`ARG PIE`), followed by Renovate with the other PHP images updates, instead of the moving `bin` tag.
 - `clean` removes only the reports written by the Makefile (`build/*.json`, `build/*.xml`) and the PHPUnit cache
   (`.phpunit.cache` or `build/.phpunit.cache`), then `build/` if it is empty, instead of the whole `build/`
   directory, which may hold other things (built site, git worktrees…).

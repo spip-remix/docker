@@ -1,9 +1,10 @@
 ARG PHP=8.5.13
 ARG COMPOSER=2.11.3
+ARG PIE=1.6.4
 FROM composer/composer:${COMPOSER}-bin AS composer
 FROM mlocati/php-extension-installer:2 AS ext-installer
-# pie for php8.1+
-FROM ghcr.io/php/pie:bin AS pie
+# pie for php8.1+, version followed by Renovate
+FROM ghcr.io/php/pie:${PIE}-bin AS pie
 FROM php:${PHP}-cli-alpine AS base
 COPY --from=composer /composer /usr/local/bin/composer
 COPY --from=ext-installer /usr/bin/install-php-extensions /usr/local/bin/install-php-extensions
