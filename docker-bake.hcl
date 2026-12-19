@@ -85,7 +85,7 @@ variable "PHP_VERSIONS" {
     },
     # ZTS build (official image), no Xdebug nor pcov yet.
     {
-      version = "8.6", php = "8.6.0", latest = false, xdebug = "0",
+      version = "8.6", php = "8.6.1", latest = false, xdebug = "0",
       exts = ["gd", "intl", "mbstring", "zip", "mysqli", "pgsql", "pdo_mysql", "pdo_pgsql"],
       cli_exts = ["pcntl"], cli_pie = [],
       composer = null, make = null, jq = null,
