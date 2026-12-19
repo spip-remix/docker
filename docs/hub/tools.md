@@ -13,7 +13,7 @@ Source, issues and build scripts: [github.com/spip-remix/docker](https://github.
 <!-- tags:start -->
 | Tags | PHP | Notes |
 |---|---|---|
-| `8.6`, `8.6.0` | 8.6.0 | ZTS build (official image), no pcov yet: no `test-coverage` |
+| `8.6`, `8.6.1` | 8.6.1 | ZTS build (official image), no pcov yet: no `test-coverage` |
 | `8.5`, `8.5.13`, `latest` | 8.5.13 | default tag |
 | `8.4`, `8.4.28` | 8.4.28 |  |
 | `8.3`, `8.3.37` | 8.3.37 |  |
