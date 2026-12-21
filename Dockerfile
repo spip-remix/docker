@@ -1,4 +1,4 @@
-ARG PHP=8.5.13
+ARG PHP=8.5.14
 ARG COMPOSER=2.11.3
 ARG PIE=1.6.4
 FROM composer/composer:${COMPOSER}-bin AS composer

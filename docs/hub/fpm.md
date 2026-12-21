@@ -10,10 +10,10 @@ Source, issues and build scripts: [github.com/spip-remix/docker](https://github.
 | Tags | PHP | Xdebug | Notes |
 |---|---|---|---|
 | `8.6`, `8.6.1` | 8.6.1 | not available yet | ZTS build (official image) |
-| `8.5`, `8.5.13`, `latest` | 8.5.13 | not available yet | default tag |
-| `8.4`, `8.4.28` | 8.4.28 | not available yet |  |
-| `8.3`, `8.3.37` | 8.3.37 | not available yet |  |
-| `8.2`, `8.2.36` | 8.2.36 | not available yet |  |
+| `8.5`, `8.5.14`, `latest` | 8.5.14 | not available yet | default tag |
+| `8.4`, `8.4.29` | 8.4.29 | not available yet |  |
+| `8.3`, `8.3.38` | 8.3.38 | not available yet |  |
+| `8.2`, `8.2.37` | 8.2.37 | not available yet |  |
 <!-- tags:end -->
 
 `7.4`, `8.0` and `8.1` (PHP end of life) are only rebuilt occasionally, `5.6` is not rebuilt anymore.
