@@ -164,7 +164,10 @@ target "fpm" {
   tags       = php_tags("fpm", v)
   args = {
     PHP    = v.php
-    XDEBUG = v.xdebug
+    # Xdebug disabled in fpm 8.2 to 8.5 until January 2027: built in the same install-php-extensions call as
+    # pgsql, it gets fortify-headers (postgresql-dev, clang) and stops PHP (SIGTRAP) when xdebug.log is set.
+    # To be installed apart, with PIE.
+    XDEBUG = contains(["8.2", "8.3", "8.4", "8.5"], v.version) ? "0" : v.xdebug
     EXTS   = join_or_null(v.exts)
   }
 }
