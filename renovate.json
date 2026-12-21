@@ -47,6 +47,11 @@
   ],
   "packageRules": [
     {
+      "description": "PHP: patches apart from minor updates, otherwise the newest minor version (disabled below) hides them",
+      "matchDepNames": ["php"],
+      "separateMinorPatch": true
+    },
+    {
       "description": "PHP: patches only, a new minor version is a new entry of docker-bake.hcl",
       "matchDepNames": ["php"],
       "matchUpdateTypes": ["major", "minor"],
