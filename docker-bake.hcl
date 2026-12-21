@@ -56,28 +56,28 @@ variable "PHP_VERSIONS" {
     },
     # Maintained versions (default group).
     {
-      version = "8.2", php = "8.2.36", latest = false, xdebug = "3.5.3",
+      version = "8.2", php = "8.2.37", latest = false, xdebug = "3.5.3",
       exts = ["gd", "intl", "zip", "opcache", "mysqli", "pgsql", "pdo_mysql", "pdo_pgsql"],
       cli_exts = ["pcntl"], cli_pie = ["pecl/pcov"],
       composer = null, make = null, jq = null,
       tools = ["php-parallel-lint/php-parallel-lint=^1.4"],
     },
     {
-      version = "8.3", php = "8.3.37", latest = false, xdebug = "3.5.3",
+      version = "8.3", php = "8.3.38", latest = false, xdebug = "3.5.3",
       exts = ["gd", "intl", "zip", "opcache", "mysqli", "pgsql", "pdo_mysql", "pdo_pgsql"],
       cli_exts = ["pcntl"], cli_pie = ["pecl/pcov"],
       composer = null, make = null, jq = null,
       tools = ["php-parallel-lint/php-parallel-lint=^1.4"],
     },
     {
-      version = "8.4", php = "8.4.28", latest = false, xdebug = "3.5.3",
+      version = "8.4", php = "8.4.29", latest = false, xdebug = "3.5.3",
       exts = ["gd", "intl", "zip", "opcache", "mysqli", "pgsql", "pdo_mysql", "pdo_pgsql"],
       cli_exts = ["pcntl"], cli_pie = ["pecl/pcov"],
       composer = null, make = null, jq = null,
       tools = ["php-parallel-lint/php-parallel-lint=^1.4"],
     },
     {
-      version = "8.5", php = "8.5.13", latest = true, xdebug = "3.5.3",
+      version = "8.5", php = "8.5.14", latest = true, xdebug = "3.5.3",
       exts = ["gd", "intl", "zip", "opcache", "mysqli", "pgsql", "pdo_mysql", "pdo_pgsql"],
       cli_exts = ["pcntl"], cli_pie = ["pecl/pcov"],
       composer = null, make = null, jq = null,
