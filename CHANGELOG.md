@@ -10,6 +10,13 @@ following [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## Unreleased
 
+### spip/fpm
+
+#### Removed
+
+- Xdebug in `8.2` to `8.5`, until January 2027: built with the other extensions, it stopped PHP (SIGTRAP)
+  when `xdebug.log` is set, and failed the weekly rebuild. `spip/apache` keeps it.
+
 ### spip/tools
 
 #### Added
