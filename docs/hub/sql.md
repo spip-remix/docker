@@ -86,7 +86,8 @@ the container.
 ## Notes
 
 - MySQL 9.7 has no `MD5()` function by default, like the official image. SPIP 4.5 uses it in a few queries, which fail
-  on this version.
+  on this version. To enable it for a test (text values only), once per volume:
+  `docker exec spip-sql mysql -uroot -pspip -e "INSTALL COMPONENT 'file://component_classic_hashing'"`.
 - Do not share a volume between MariaDB and MySQL: their data files are not compatible.
 - Before moving a volume to a newer version of MariaDB, back up the database, then start the new version once with
   `MARIADB_AUTO_UPGRADE=1`. Going back to an older version is not supported by MariaDB.
