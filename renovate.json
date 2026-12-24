@@ -30,6 +30,14 @@
     },
     {
       "customType": "regex",
+      "description": "Exact MySQL versions of spip/sql, in docker-bake.hcl",
+      "managerFilePatterns": ["/^docker-bake\\.hcl$/"],
+      "matchStrings": ["\\bmysql = \"(?<currentValue>\\d+\\.\\d+\\.\\d+)\""],
+      "depNameTemplate": "mysql",
+      "datasourceTemplate": "docker"
+    },
+    {
+      "customType": "regex",
       "description": "Zensical of spip/docs, in docker-bake.hcl",
       "managerFilePatterns": ["/^docker-bake\\.hcl$/"],
       "matchStrings": ["\\bzensical = \"(?<currentValue>[^\"]+)\""],
@@ -83,14 +91,14 @@
       "groupName": "PHP images"
     },
     {
-      "description": "MariaDB: patches apart from minor updates, as for PHP",
-      "matchDepNames": ["mariadb"],
+      "description": "MariaDB and MySQL: patches apart from minor updates, as for PHP",
+      "matchDepNames": ["mariadb", "mysql"],
       "separateMinorPatch": true,
       "groupName": "spip/sql"
     },
     {
-      "description": "MariaDB: patches only, a new LTS version is a new entry of docker-bake.hcl",
-      "matchDepNames": ["mariadb"],
+      "description": "MariaDB and MySQL: patches only, a new LTS version is a new entry of docker-bake.hcl",
+      "matchDepNames": ["mariadb", "mysql"],
       "matchUpdateTypes": ["major", "minor"],
       "enabled": false
     },

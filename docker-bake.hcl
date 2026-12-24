@@ -1,11 +1,11 @@
 # Images of spip-remix/docker: spip/tools, spip/fpm, spip/apache (one per PHP version), spip/sql (one per MariaDB
-# version) and spip/docs.
+# or MySQL version) and spip/docs.
 #
 # Locally:
 #   docker buildx bake --print                 # resolved configuration (JSON), nothing is built
 #   docker buildx bake tools-8-5 sql-12-3 docs # some images: <role>-<version>, docs
-#   docker buildx bake                         # maintained images (PHP 8.2+, MariaDB) and spip/docs
-#   docker buildx bake legacy                  # PHP 7.4 to 8.1, only rebuilt on demand
+#   docker buildx bake                         # maintained images (PHP 8.2+, MariaDB, MySQL) and spip/docs
+#   docker buildx bake legacy                  # PHP 7.4 to 8.1 and MySQL 5.7, only rebuilt on demand
 #
 # Test an image locally, for your platform only (linux/arm64 or linux/amd64):
 #   docker buildx bake --set "*.platform=linux/arm64" --set "*.attest=" --load tools-8-5
@@ -108,6 +108,20 @@ variable "MARIADB_VERSIONS" {
   ]
 }
 
+# spip/sql with the -mysql suffix: LTS versions of MySQL, and 5.7 to test old servers.
+#   version    minor version, used in the short tag (spip/sql:8.4-mysql)
+#   mysql      exact MySQL version: tag and base image (mysql:8.4.13)
+#   platforms  platforms of the official image (no linux/arm64 for 5.7)
+variable "MYSQL_VERSIONS" {
+  default = [
+    # End of life: only rebuilt on demand (group "legacy").
+    { version = "5.7", mysql = "5.7.44", platforms = ["linux/amd64"] },
+    # Maintained versions (default group).
+    { version = "8.4", mysql = "8.4.13", platforms = ["linux/amd64", "linux/arm64"] },
+    { version = "9.7", mysql = "9.7.4", platforms = ["linux/amd64", "linux/arm64"] },
+  ]
+}
+
 # spip/docs: Zensical, pymarkdown, the scripts of the spip-docs GitLab CI component and a Makefile.
 variable "DOCS" {
   default = { version = "1.2.3", zensical = "0.1.7", pymarkdown = "0.9.43", python = "3.15" }
@@ -133,6 +147,12 @@ function "mariadb_tags" {
   )
 }
 
+# Tags of spip/sql for MySQL: always with the -mysql suffix, never latest.
+function "mysql_tags" {
+  params = [v]
+  result = ["${REGISTRY}/sql:${v.version}-mysql", "${REGISTRY}/sql:${v.mysql}-mysql"]
+}
+
 # Name of a target: tools-8-5 (a target name cannot contain a dot).
 function "target_name" {
   params = [role, v]
@@ -152,12 +172,16 @@ group "default" {
 group "maintained" {
   targets = concat(
     flatten([for r in ["tools", "fpm", "apache"] : [for v in PHP_VERSIONS : target_name(r, v) if contains(["8.2", "8.3", "8.4", "8.5", "8.6"], v.version)]]),
-    [for v in MARIADB_VERSIONS : target_name("sql", v)]
+    [for v in MARIADB_VERSIONS : target_name("sql", v)],
+    [for v in MYSQL_VERSIONS : "${target_name("sql", v)}-mysql" if v.version != "5.7"]
   )
 }
 
 group "legacy" {
-  targets = flatten([for r in ["tools", "fpm", "apache"] : [for v in PHP_VERSIONS : target_name(r, v) if contains(["7.4", "8.0", "8.1"], v.version)]])
+  targets = concat(
+    flatten([for r in ["tools", "fpm", "apache"] : [for v in PHP_VERSIONS : target_name(r, v) if contains(["7.4", "8.0", "8.1"], v.version)]]),
+    [for v in MYSQL_VERSIONS : "${target_name("sql", v)}-mysql" if v.version == "5.7"]
+  )
 }
 
 target "_common" {
@@ -221,6 +245,18 @@ target "sql" {
   tags       = mariadb_tags(v)
   args = {
     MARIADB = v.mariadb
+  }
+}
+
+target "sql-mysql" {
+  inherits   = ["_common"]
+  name       = "${target_name("sql", v)}-mysql"
+  matrix     = { v = MYSQL_VERSIONS }
+  dockerfile = "Dockerfile.mysql"
+  platforms  = v.platforms
+  tags       = mysql_tags(v)
+  args = {
+    MYSQL = v.mysql
   }
 }
 
