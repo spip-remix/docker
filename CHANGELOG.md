@@ -6,9 +6,17 @@ following [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - **spip/docs** has its own version ([SemVer](https://semver.org/)), which is its tag on Docker Hub,
 - **PHP images** (`spip/tools`, `spip/fpm`, `spip/apache`) follow the PHP versions: their entries are dated.
   The patches of PHP, Xdebug, Composer and PIE proposed by Renovate are not listed: see the "Supported tags"
-  tables of the Docker Hub overviews.
+  tables of the Docker Hub overviews,
+- **spip/sql** follows the MariaDB versions, in the same way.
 
 ## Unreleased
+
+### spip/sql
+
+#### Added
+
+- New image: MariaDB (LTS versions `10.11`, `11.4`, `11.8` and `12.3`) for development and CI, with a database and
+  a user `spip`, `utf8mb4` by default, and a health check. Each tag also exists with the `-mariadb` suffix (`12.3-mariadb`).
 
 ### spip/fpm
 

@@ -1,9 +1,10 @@
-# Images of spip-remix/docker: spip/tools, spip/fpm, spip/apache (one per PHP version) and spip/docs.
+# Images of spip-remix/docker: spip/tools, spip/fpm, spip/apache (one per PHP version), spip/sql (one per MariaDB
+# version) and spip/docs.
 #
 # Locally:
 #   docker buildx bake --print                 # resolved configuration (JSON), nothing is built
-#   docker buildx bake tools-8-5 docs          # some images: <role>-<version>, docs
-#   docker buildx bake                         # maintained images (PHP 8.2+) and spip/docs
+#   docker buildx bake tools-8-5 sql-12-3 docs # some images: <role>-<version>, docs
+#   docker buildx bake                         # maintained images (PHP 8.2+, MariaDB) and spip/docs
 #   docker buildx bake legacy                  # PHP 7.4 to 8.1, only rebuilt on demand
 #
 # Test an image locally, for your platform only (linux/arm64 or linux/amd64):
@@ -94,6 +95,19 @@ variable "PHP_VERSIONS" {
   ]
 }
 
+# spip/sql: one entry per maintained LTS version of MariaDB.
+#   version  minor version, used as the short tag (spip/sql:11.8)
+#   mariadb  exact MariaDB version: tag and base image (mariadb:11.8.10)
+#   latest   also tagged latest
+variable "MARIADB_VERSIONS" {
+  default = [
+    { version = "10.11", mariadb = "10.11.20", latest = false },
+    { version = "11.4", mariadb = "11.4.14", latest = false },
+    { version = "11.8", mariadb = "11.8.10", latest = false },
+    { version = "12.3", mariadb = "12.3.4", latest = true },
+  ]
+}
+
 # spip/docs: Zensical, pymarkdown, the scripts of the spip-docs GitLab CI component and a Makefile.
 variable "DOCS" {
   default = { version = "1.2.3", zensical = "0.1.7", pymarkdown = "0.9.43", python = "3.15" }
@@ -108,8 +122,19 @@ function "php_tags" {
   )
 }
 
+# Tags of spip/sql for MariaDB: minor version, exact version, both also with the -mariadb suffix, and latest if asked.
+# A tag without suffix is always MariaDB: another server must have its own suffix (-mysql).
+function "mariadb_tags" {
+  params = [v]
+  result = concat(
+    ["${REGISTRY}/sql:${v.version}", "${REGISTRY}/sql:${v.mariadb}"],
+    ["${REGISTRY}/sql:${v.version}-mariadb", "${REGISTRY}/sql:${v.mariadb}-mariadb"],
+    v.latest ? ["${REGISTRY}/sql:latest"] : []
+  )
+}
+
 # Name of a target: tools-8-5 (a target name cannot contain a dot).
-function "php_name" {
+function "target_name" {
   params = [role, v]
   result = "${role}-${replace(v.version, ".", "-")}"
 }
@@ -125,11 +150,14 @@ group "default" {
 }
 
 group "maintained" {
-  targets = flatten([for r in ["tools", "fpm", "apache"] : [for v in PHP_VERSIONS : php_name(r, v) if contains(["8.2", "8.3", "8.4", "8.5", "8.6"], v.version)]])
+  targets = concat(
+    flatten([for r in ["tools", "fpm", "apache"] : [for v in PHP_VERSIONS : target_name(r, v) if contains(["8.2", "8.3", "8.4", "8.5", "8.6"], v.version)]]),
+    [for v in MARIADB_VERSIONS : target_name("sql", v)]
+  )
 }
 
 group "legacy" {
-  targets = flatten([for r in ["tools", "fpm", "apache"] : [for v in PHP_VERSIONS : php_name(r, v) if contains(["7.4", "8.0", "8.1"], v.version)]])
+  targets = flatten([for r in ["tools", "fpm", "apache"] : [for v in PHP_VERSIONS : target_name(r, v) if contains(["7.4", "8.0", "8.1"], v.version)]])
 }
 
 target "_common" {
@@ -140,7 +168,7 @@ target "_common" {
 
 target "tools" {
   inherits   = ["_common"]
-  name       = php_name("tools", v)
+  name       = target_name("tools", v)
   matrix     = { v = PHP_VERSIONS }
   dockerfile = "Dockerfile"
   tags       = php_tags("tools", v)
@@ -158,7 +186,7 @@ target "tools" {
 
 target "fpm" {
   inherits   = ["_common"]
-  name       = php_name("fpm", v)
+  name       = target_name("fpm", v)
   matrix     = { v = PHP_VERSIONS }
   dockerfile = "Dockerfile.fpm-alpine"
   tags       = php_tags("fpm", v)
@@ -174,7 +202,7 @@ target "fpm" {
 
 target "apache" {
   inherits   = ["_common"]
-  name       = php_name("apache", v)
+  name       = target_name("apache", v)
   matrix     = { v = PHP_VERSIONS }
   dockerfile = "Dockerfile.apache"
   tags       = php_tags("apache", v)
@@ -182,6 +210,17 @@ target "apache" {
     PHP    = v.php
     XDEBUG = v.xdebug
     EXTS   = join_or_null(v.exts)
+  }
+}
+
+target "sql" {
+  inherits   = ["_common"]
+  name       = target_name("sql", v)
+  matrix     = { v = MARIADB_VERSIONS }
+  dockerfile = "Dockerfile.mariadb"
+  tags       = mariadb_tags(v)
+  args = {
+    MARIADB = v.mariadb
   }
 }
 

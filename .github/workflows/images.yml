@@ -1,7 +1,7 @@
 # Builds the images of docker-bake.hcl, each platform on a native runner, then publishes
 # them on Docker Hub under the same tags (multi-platform images).
 #
-#   pull request   affected images, built but not published (control build of 4 images
+#   pull request   affected images, built but not published (control build of 5 images
 #                  when this workflow or its scripts change)
 #   push on main   affected images, published, and changed Docker Hub overviews
 #   weekly         maintained images and spip/docs, rebuilt without cache and published
