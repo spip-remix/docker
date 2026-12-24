@@ -69,7 +69,7 @@ affected() {
             Dockerfile | Makefile | .jq/*) roles+=(tools) ;;
             Dockerfile.fpm-alpine | spip.conf) roles+=(fpm) ;;
             Dockerfile.apache) roles+=(apache) ;;
-            Dockerfile.mariadb | spip.cnf) roles+=(sql) ;;
+            Dockerfile.mariadb | Dockerfile.mysql | spip.cnf) roles+=(sql) ;;
             xdebug.ini) roles+=(fpm apache) ;;
             spip.ini) roles+=(tools fpm apache) ;;
             Dockerfile.docs | Makefile.docs | pymarkdown.docs.json | spip-docs/*) roles+=(docs) ;;

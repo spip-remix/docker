@@ -1,0 +1,22 @@
+# check=skip=SecretsUsedInArgOrEnv
+# The passwords below are public, on purpose: this image is meant for development and CI only.
+ARG MYSQL=8.4.13
+FROM mysql:${MYSQL}
+
+# At the top of my.cnf, before the settings of the official image and /etc/mysql/conf.d, where the settings of a
+# project are mounted.
+RUN --mount=type=bind,source=spip.cnf,target=/spip.cnf \
+    { cat /spip.cnf; echo; cat /etc/my.cnf; } > /etc/my.cnf.new && \
+    cat /etc/my.cnf.new > /etc/my.cnf && \
+    rm /etc/my.cnf.new
+
+# Database and user of SPIP, created at the first start, when the data directory is empty.
+ENV MYSQL_DATABASE=spip \
+    MYSQL_USER=spip \
+    MYSQL_PASSWORD=spip \
+    MYSQL_ROOT_PASSWORD=spip
+
+# Over TCP: fails during the initialization, when the server only answers on its socket, so a healthy container has
+# its database and its user. The login only avoids "Access denied" in the logs: any answer of the server is enough.
+HEALTHCHECK --interval=5s --timeout=5s --start-period=120s --start-interval=1s --retries=5 \
+    CMD MYSQL_PWD="${MYSQL_PASSWORD}" mysqladmin --protocol=tcp --host=127.0.0.1 --user="${MYSQL_USER}" --connect-timeout=3 --silent ping

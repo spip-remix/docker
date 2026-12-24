@@ -3,12 +3,12 @@
 ## Build
 
 All the images are described in [`docker-bake.hcl`](./docker-bake.hcl): one entry per PHP version
-(`PHP_VERSIONS`), one entry per MariaDB version (`MARIADB_VERSIONS`), and the version of `spip/docs` (`DOCS`). Build them with [Docker Buildx Bake](https://docs.docker.com/build/bake/):
+(`PHP_VERSIONS`), one entry per MariaDB or MySQL version (`MARIADB_VERSIONS`, `MYSQL_VERSIONS`), and the version of `spip/docs` (`DOCS`). Build them with [Docker Buildx Bake](https://docs.docker.com/build/bake/):
 
 ```bash
 docker buildx bake --print                    # resolved configuration (JSON), nothing is built
-docker buildx bake                            # maintained images (PHP 8.2+, MariaDB) and spip/docs
-docker buildx bake legacy                     # PHP 7.4 to 8.1, only rebuilt on demand
+docker buildx bake                            # maintained images (PHP 8.2+, MariaDB, MySQL) and spip/docs
+docker buildx bake legacy                     # PHP 7.4 to 8.1 and MySQL 5.7, only rebuilt on demand
 docker buildx bake tools-8-5 sql-12-3 docs    # some images: <role>-<version>, docs
 ```
 
@@ -51,15 +51,15 @@ of the image (`DOCS.version`).
 before the weekly rebuild, for:
 
 - the PHP patches of the maintained versions, Xdebug and Composer, grouped in one pull request ("PHP images"),
-- the MariaDB patches of `spip/sql` ("spip/sql"),
+- the MariaDB and MySQL patches of `spip/sql` ("spip/sql"),
 - Zensical, pymarkdown and Python of `spip/docs` ("spip/docs"),
 - the actions of the workflows ("GitHub Actions").
 
-Renovate also updates the default values of the `ARG` of the Dockerfile (PHP, Composer, MariaDB, Python) in the same pull
+Renovate also updates the default values of the `ARG` of the Dockerfile (PHP, Composer, MariaDB, MySQL, Python) in the same pull
 requests: they stay aligned with `docker-bake.hcl`. Composer comes only from the `Dockerfile` (`ARG COMPOSER`), as
 `docker-bake.hcl` keeps its default for PHP 8.1+.
 
-A new minor version of PHP or a new LTS version of MariaDB is not proposed: it is a new entry of `docker-bake.hcl`. The pull requests are merged by
+A new minor version of PHP or a new LTS version of MariaDB or MySQL is not proposed: it is a new entry of `docker-bake.hcl`. The pull requests are merged by
 hand, since merging publishes the images. Before merging:
 
 - "PHP images" and "spip/sql": run `docs/hub/tags.sh` and commit the updated tables,

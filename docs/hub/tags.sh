@@ -23,17 +23,22 @@ docs_table() {
     ' <<< "${BAKE}"
 }
 
-# Table of spip/sql: tags and MariaDB versions.
-mariadb_table() {
+# Table of spip/sql: tags and server versions, MariaDB then MySQL.
+sql_table() {
     jq -r '
-        [.target | to_entries[] | select(.key | startswith("sql-")) | .value]
-        | sort_by(.args.MARIADB | split(".") | map(tonumber))
-        | reverse
-        | "| Tags | MariaDB | Notes |\n|---|---|---|",
-          (.[]
-            | "| " + (.tags | map("`" + split(":")[1] + "`") | join(", "))
-              + " | " + .args.MARIADB
-              + " | LTS" + (if .tags | any(endswith(":latest")) then ", default tag" else "" end)
+        def by_version: sort_by(.version | split(".") | map(tonumber)) | reverse;
+        [.target | to_entries[] | select(.key | startswith("sql-")) | .value
+            | {
+                tags: (.tags | map(split(":")[1])),
+                server: (if .args.MYSQL then "MySQL" else "MariaDB" end),
+                version: (.args.MYSQL // .args.MARIADB)
+              }]
+        | "| Tags | Server | Notes |\n|---|---|---|",
+          ((map(select(.server == "MariaDB")) | by_version), (map(select(.server == "MySQL")) | by_version)
+            | .[]
+            | "| " + (.tags | map("`" + . + "`") | join(", "))
+              + " | " + .server + " " + .version
+              + " | LTS" + (if .tags | any(. == "latest") then ", default tag" else "" end)
               + " |")
     ' <<< "${BAKE}"
 }
@@ -74,7 +79,7 @@ for role in tools fpm apache sql docs; do
     tmp="$(mktemp)"
     case "${role}" in
         docs) docs_table ;;
-        sql) mariadb_table ;;
+        sql) sql_table ;;
         *) table "${role}" ;;
     esac > "${tmp}.table"
     awk -v table="${tmp}.table" '

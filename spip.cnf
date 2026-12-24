@@ -1,4 +1,6 @@
-# Same character set and collation in all the versions of spip/sql: the default collation of MariaDB depends on its version.
-[mariadbd]
+# Same character set and collation in all the versions of spip/sql: the default values depend
+# on the server and on its version (latin1 in MySQL 5.7).
+# The [mysqld] section is read by MariaDB and by MySQL.
+[mysqld]
 character-set-server = utf8mb4
 collation-server = utf8mb4_unicode_ci
