@@ -22,6 +22,14 @@
     },
     {
       "customType": "regex",
+      "description": "Exact MariaDB versions of spip/sql, in docker-bake.hcl",
+      "managerFilePatterns": ["/^docker-bake\\.hcl$/"],
+      "matchStrings": ["\\bmariadb = \"(?<currentValue>\\d+\\.\\d+\\.\\d+)\""],
+      "depNameTemplate": "mariadb",
+      "datasourceTemplate": "docker"
+    },
+    {
+      "customType": "regex",
       "description": "Zensical of spip/docs, in docker-bake.hcl",
       "managerFilePatterns": ["/^docker-bake\\.hcl$/"],
       "matchStrings": ["\\bzensical = \"(?<currentValue>[^\"]+)\""],
@@ -73,6 +81,18 @@
       "description": "PHP images: spip/tools, spip/fpm, spip/apache (PIE in spip/tools only)",
       "matchDepNames": ["php", "xdebug/xdebug", "composer/composer", "ghcr.io/php/pie"],
       "groupName": "PHP images"
+    },
+    {
+      "description": "MariaDB: patches apart from minor updates, as for PHP",
+      "matchDepNames": ["mariadb"],
+      "separateMinorPatch": true,
+      "groupName": "spip/sql"
+    },
+    {
+      "description": "MariaDB: patches only, a new LTS version is a new entry of docker-bake.hcl",
+      "matchDepNames": ["mariadb"],
+      "matchUpdateTypes": ["major", "minor"],
+      "enabled": false
     },
     {
       "description": "spip/docs: change also DOCS.version in docker-bake.hcl",

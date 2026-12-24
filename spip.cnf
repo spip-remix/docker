@@ -1,0 +1,4 @@
+# Same character set and collation in all the versions of spip/sql: the default collation of MariaDB depends on its version.
+[mariadbd]
+character-set-server = utf8mb4
+collation-server = utf8mb4_unicode_ci

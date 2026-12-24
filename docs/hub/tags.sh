@@ -23,6 +23,21 @@ docs_table() {
     ' <<< "${BAKE}"
 }
 
+# Table of spip/sql: tags and MariaDB versions.
+mariadb_table() {
+    jq -r '
+        [.target | to_entries[] | select(.key | startswith("sql-")) | .value]
+        | sort_by(.args.MARIADB | split(".") | map(tonumber))
+        | reverse
+        | "| Tags | MariaDB | Notes |\n|---|---|---|",
+          (.[]
+            | "| " + (.tags | map("`" + split(":")[1] + "`") | join(", "))
+              + " | " + .args.MARIADB
+              + " | LTS" + (if .tags | any(endswith(":latest")) then ", default tag" else "" end)
+              + " |")
+    ' <<< "${BAKE}"
+}
+
 table() {
     jq -r --arg role "$1" '
         [.target | to_entries[] | select(.key | startswith($role + "-")) | .value
@@ -54,10 +69,14 @@ table() {
     ' <<< "${BAKE}"
 }
 
-for role in tools fpm apache docs; do
+for role in tools fpm apache sql docs; do
     file="docs/hub/${role}.md"
     tmp="$(mktemp)"
-    if [ "${role}" = docs ]; then docs_table; else table "${role}"; fi > "${tmp}.table"
+    case "${role}" in
+        docs) docs_table ;;
+        sql) mariadb_table ;;
+        *) table "${role}" ;;
+    esac > "${tmp}.table"
     awk -v table="${tmp}.table" '
         /<!-- tags:start -->/ { print; while ((getline line < table) > 0) print line; skip = 1; next }
         /<!-- tags:end -->/ { skip = 0 }

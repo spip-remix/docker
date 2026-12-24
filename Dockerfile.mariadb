@@ -1,0 +1,19 @@
+# check=skip=SecretsUsedInArgOrEnv
+# The passwords below are public, on purpose: this image is meant for development and CI only.
+ARG MARIADB=12.3.4
+FROM mariadb:${MARIADB}
+
+# Read before /etc/mysql/conf.d, where the settings of a project are mounted.
+COPY --chmod=644 spip.cnf /etc/mysql/mariadb.conf.d/zz-spip.cnf
+
+# Database and user of SPIP, created at the first start, when the data directory is empty.
+# MYSQL_* rather than MARIADB_*: the entrypoint gives priority to MARIADB_*, so both names can override these values.
+ENV MYSQL_DATABASE=spip \
+    MYSQL_USER=spip \
+    MYSQL_PASSWORD=spip \
+    MYSQL_ROOT_PASSWORD=spip
+
+# Script and SQL user (healthcheck) of the official image. Fails during the initialization, when the server only
+# answers on its socket: a healthy container has its database and its user.
+HEALTHCHECK --interval=5s --timeout=5s --start-period=60s --start-interval=1s --retries=5 \
+    CMD ["healthcheck.sh", "--connect"]

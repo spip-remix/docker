@@ -26,7 +26,7 @@ cd "$(dirname "$0")/../.."
 # Targets that may be rebuilt: the legacy versions only when their own entry changes.
 CANDIDATES=(maintained legacy docs)
 # Control build when the workflow changes in a pull request.
-CONTROL=(tools-8-5 fpm-8-5 apache-8-5 docs)
+CONTROL=(tools-8-5 fpm-8-5 apache-8-5 sql-12-3 docs)
 
 TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
@@ -69,6 +69,7 @@ affected() {
             Dockerfile | Makefile | .jq/*) roles+=(tools) ;;
             Dockerfile.fpm-alpine | spip.conf) roles+=(fpm) ;;
             Dockerfile.apache) roles+=(apache) ;;
+            Dockerfile.mariadb | spip.cnf) roles+=(sql) ;;
             xdebug.ini) roles+=(fpm apache) ;;
             spip.ini) roles+=(tools fpm apache) ;;
             Dockerfile.docs | Makefile.docs | pymarkdown.docs.json | spip-docs/*) roles+=(docs) ;;
