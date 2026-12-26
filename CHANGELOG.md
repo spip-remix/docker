@@ -43,6 +43,24 @@ following [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## spip/docs
 
+### 1.2.4 - 2026-12-26
+
+#### Changed
+
+- Zensical 0.1.8 ([#225](https://github.com/spip-remix/docker/pull/225)).
+
+### 1.2.3 - 2026-12-19
+
+#### Changed
+
+- Zensical 0.1.7 and pymarkdown 0.9.43 ([#216](https://github.com/spip-remix/docker/pull/216)).
+
+### 1.2.2 - 2026-12-12
+
+#### Changed
+
+- Zensical 0.1.6 ([#214](https://github.com/spip-remix/docker/pull/214)).
+
 ### 1.2.1 - 2026-12-06
 
 #### Changed
