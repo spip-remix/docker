@@ -124,7 +124,7 @@ variable "MYSQL_VERSIONS" {
 
 # spip/docs: Zensical, pymarkdown, the scripts of the spip-docs GitLab CI component and a Makefile.
 variable "DOCS" {
-  default = { version = "1.2.3", zensical = "0.1.7", pymarkdown = "0.9.43", python = "3.15" }
+  default = { version = "1.2.4", zensical = "0.1.8", pymarkdown = "0.9.43", python = "3.15" }
 }
 
 # Tags of a PHP image: minor version, exact version, and latest if asked.
