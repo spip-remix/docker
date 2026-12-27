@@ -11,7 +11,7 @@ Source, issues and build script: [github.com/spip-remix/docker](https://github.c
 <!-- tags:start -->
 | Tags | Zensical | pymarkdown | Python |
 |---|---|---|---|
-| `1`, `1.2`, `1.2.4` | 0.1.8 | 0.9.43 | 3.15 |
+| `1`, `1.3`, `1.3.0` | 0.1.8 | 0.9.43 | 3.15 |
 <!-- tags:end -->
 
 The tag is the version of the image: a new Zensical version or a change in the scripts makes a new
@@ -25,8 +25,9 @@ image version. The versions of Zensical, pymarkdown and Python are also in the i
 - a Makefile (`/Makefile`) for local use, see below,
 - `spip-docs-check-head`: exits with code 75 when the commit of the pipeline is no longer the head of
   the default branch, so that an older pipeline does not overwrite the site of a newer one,
-- `spip-docs-assemble`: assembles the documentation of several branches into one site, with
-  `versions.json` for the version selector of the theme, a redirection and a 404 page at the root,
+- `spip-docs-assemble`: assembles the documentation of several branches, and of several configurations
+  (one per language, for example), into one site, with `versions.json` for the version selector of the
+  theme, aliases (`latest`), redirections and a 404 page at the root,
 - `spip-docs-publish`: triggers a pipeline on the default branch, to republish the site after a change
   in the documentation of another branch, with the id of its `docs:version` job, so that the site gets
   this build and not the one of the previous pipeline of the branch.

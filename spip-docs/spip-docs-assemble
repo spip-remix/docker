@@ -1,14 +1,24 @@
 #!/usr/bin/env python3
-"""Assemble the documentation of several branches into one site.
+"""Assemble the documentation of several branches and configurations into one site.
 
 Used by the pages job of the spip-docs GitLab CI component (spip-league/gitlab-ci), after the
-build of the default branch. Does nothing when SPIP_DOCS_VERSIONS is empty.
+build of the default branch. Does nothing when SPIP_DOCS_VERSIONS and SPIP_DOCS_CONFIGS are empty.
 
-Site layout, in SPIP_DOCS_SITE_DIR:
-  <branch>/       one build per branch (its site_url must end with /<branch>/)
-  versions.json   versions list, read by the version selector of the theme (mike format)
-  index.html      redirection to the default branch
-  404.html        404 page of the default branch
+Each list is space separated, and each item is <source>:<published name>:
+  SPIP_DOCS_CONFIGS   <configuration file>:<subdirectory>, one Zensical build each, for example one
+                      per language: "zensical-fr.toml:fr zensical-en.toml:en". The site_dir of the
+                      configuration is <SPIP_DOCS_SITE_DIR>/<subdirectory>
+  SPIP_DOCS_VERSIONS  <branch>:<version>, or <branch> alone: "main:5.0 4.5 4.4"
+  SPIP_DOCS_ALIASES   <version>:<alias>, a copy of the version: "4.4:latest 5.0:dev"
+
+Site layout, in SPIP_DOCS_SITE_DIR (no <subdirectory>/ without configurations, no <version>/,
+versions.json nor alias without versions):
+  <subdirectory>/<version>/       one build per configuration and per branch (end of its site_url)
+  <subdirectory>/<alias>/         copy of a version
+  <subdirectory>/versions.json    versions list, read by the version selector of the theme (mike format)
+  <subdirectory>/index.html       redirection to the first alias, or to the default branch
+  index.html                      redirection to the first subdirectory
+  404.html                        404 page of the default branch, first configuration
 
 The build of the other branches comes from the docs:version artifact of their last successful
 pipeline, downloaded with the job token. For the branch that triggered this pipeline
@@ -16,41 +26,78 @@ pipeline, downloaded with the job token. For the branch that triggered this pipe
 job (SPIP_DOCS_VERSION_JOB_ID): its pipeline is still running, so its last successful pipeline is
 the previous one. If this artifact cannot be downloaded, the last successful pipeline is used.
 
-Environment: SPIP_DOCS_SITE_DIR, SPIP_DOCS_VERSIONS (space separated branches), CI_DEFAULT_BRANCH,
-CI_API_V4_URL, CI_PROJECT_ID, CI_JOB_TOKEN, SPIP_DOCS_VERSION_REF and SPIP_DOCS_VERSION_JOB_ID
-(optional).
+Environment: SPIP_DOCS_SITE_DIR, SPIP_DOCS_VERSIONS, SPIP_DOCS_CONFIGS and SPIP_DOCS_ALIASES
+(optional), CI_DEFAULT_BRANCH, CI_API_V4_URL, CI_PROJECT_ID, CI_JOB_TOKEN, SPIP_DOCS_VERSION_REF and
+SPIP_DOCS_VERSION_JOB_ID (optional).
 """
 import io, json, os, shutil, sys, urllib.error, urllib.parse, urllib.request, zipfile
 from pathlib import Path
 
-if not os.environ.get("SPIP_DOCS_VERSIONS", "").strip():
+
+def pairs(name):
+    """Return the <source>:<published name> items of a variable; the name is the source by default."""
+    items = [item.partition(":") for item in os.environ.get(name, "").split()]
+    return [(source, target or source) for source, _, target in items]
+
+
+versions = pairs("SPIP_DOCS_VERSIONS")
+subdirs = [subdir for _, subdir in pairs("SPIP_DOCS_CONFIGS")]
+aliases = pairs("SPIP_DOCS_ALIASES")
+if not versions and not subdirs:
     sys.exit(0)
 
 site = Path(os.environ["SPIP_DOCS_SITE_DIR"])
 default = os.environ["CI_DEFAULT_BRANCH"]
-versions = os.environ["SPIP_DOCS_VERSIONS"].split()
-if default not in versions:
-    versions.insert(0, default)
+
+
+def redirect(directory, target):
+    """Write the index.html of a directory, a redirection to one of its subdirectories."""
+    (directory / "index.html").write_text(
+        '<!doctype html>\n<meta charset="utf-8">\n'
+        f'<meta http-equiv="refresh" content="0; url={target}/">\n'
+        f'<link rel="canonical" href="{target}/">\n<a href="{target}/">{target}/</a>\n'
+    )
+
+
+def copy_404(directory):
+    """Copy the 404 page of a build to the root of the site, the only one read by GitLab Pages."""
+    if (directory / "404.html").is_file():
+        shutil.copy(directory / "404.html", out / "404.html")
+
+
+for subdir in subdirs:
+    if not (site / subdir).is_dir():
+        sys.exit(f"{site / subdir}/ absent : le site_dir de sa configuration doit être {site / subdir}.")
+
+if not versions:
+    out = site
+    redirect(out, subdirs[0])
+    copy_404(out / subdirs[0])
+    sys.exit(0)
+
+if default not in [branch for branch, _ in versions]:
+    versions.insert(0, (default, default))
+default_version = dict(versions)[default]
 
 api = "{}/projects/{}".format(os.environ["CI_API_V4_URL"], os.environ["CI_PROJECT_ID"])
 triggering_ref = os.environ.get("SPIP_DOCS_VERSION_REF", "").strip()
 triggering_job = os.environ.get("SPIP_DOCS_VERSION_JOB_ID", "").strip()
 
 
-def download(version):
+def download(branch):
     """Return the docs:version artifact archive of a branch, or None."""
     urls = []
-    if triggering_job and version == triggering_ref:
+    if triggering_job and branch == triggering_ref:
         urls.append(f"{api}/jobs/{urllib.parse.quote(triggering_job, safe='')}/artifacts")
     urls.append("{}/jobs/artifacts/{}/download?job={}".format(
-        api, urllib.parse.quote(version, safe=""), urllib.parse.quote("docs:version", safe="")
+        api, urllib.parse.quote(branch, safe=""), urllib.parse.quote("docs:version", safe="")
     ))
     for url in urls:
         request = urllib.request.Request(url, headers={"JOB-TOKEN": os.environ["CI_JOB_TOKEN"]})
         try:
             return urllib.request.urlopen(request, timeout=60).read()
         except urllib.error.HTTPError as error:
-            print(f"Version {version} : pas d'artefact docs:version à {url} ({error.code}).", file=sys.stderr)
+            print(f"Branche {branch} : pas d'artefact docs:version à {url} ({error.code}).", file=sys.stderr)
     return None
 
 
@@ -59,35 +106,44 @@ tmp = Path(".spip-docs-tmp")
 for d in (out, tmp):
     shutil.rmtree(d, ignore_errors=True)
 out.mkdir()
-shutil.move(site, out / default)
 
-published = []
-for version in versions:
-    if version != default:
-        data = download(version)
+# Versions published in each subdirectory ("" without configurations): a branch may miss some of them.
+published = {subdir: [] for subdir in subdirs or [""]}
+for branch, version in versions:
+    built = site
+    if branch != default:
+        data = download(branch)
         if data is None:
             print(f"Version {version} ignorée.", file=sys.stderr)
             continue
         with zipfile.ZipFile(io.BytesIO(data)) as archive:
-            archive.extractall(tmp / version)
-        built = tmp / version / site
-        if not built.is_dir():
-            print(f"Version {version} ignorée : l'artefact ne contient pas {site}/.", file=sys.stderr)
+            archive.extractall(tmp / branch)
+        built = tmp / branch / site
+    for subdir in published:
+        target = Path(subdir) / version
+        if not (built / subdir).is_dir():
+            print(f"Version {target} ignorée : l'artefact ne contient pas {site / subdir}/.", file=sys.stderr)
             continue
-        shutil.move(built, out / version)
-    published.append(version)
-    print(f"Version {version} publiée dans {version}/")
+        (out / subdir).mkdir(parents=True, exist_ok=True)
+        shutil.move(built / subdir, out / target)
+        published[subdir].append(version)
+        print(f"Version {version} publiée dans {target}/")
 
-(out / "versions.json").write_text(
-    json.dumps([{"version": v, "title": v, "aliases": []} for v in published], indent=2) + "\n"
-)
-(out / "index.html").write_text(
-    '<!doctype html>\n<meta charset="utf-8">\n'
-    f'<meta http-equiv="refresh" content="0; url={default}/">\n'
-    f'<link rel="canonical" href="{default}/">\n<a href="{default}/">{default}/</a>\n'
-)
-if (out / default / "404.html").is_file():
-    shutil.copy(out / default / "404.html", out / "404.html")
+for subdir, names in published.items():
+    known = [(version, alias) for version, alias in aliases if version in names]
+    for version, alias in known:
+        shutil.copytree(out / subdir / version, out / subdir / alias)
+        print(f"Alias {alias} de la version {version} publié dans {Path(subdir) / alias}/")
+    (out / subdir / "versions.json").write_text(json.dumps(
+        [{"version": v, "title": v, "aliases": [alias for version, alias in known if version == v]} for v in names],
+        indent=2,
+    ) + "\n")
+    redirect(out / subdir, known[0][1] if known else default_version)
+
+if subdirs:
+    redirect(out, subdirs[0])
+copy_404(out / next(iter(published)) / default_version)
 
 shutil.rmtree(tmp, ignore_errors=True)
+shutil.rmtree(site, ignore_errors=True)
 shutil.move(out, site)

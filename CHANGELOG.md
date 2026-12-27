@@ -43,6 +43,15 @@ following [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## spip/docs
 
+### 1.3.0 - 2026-12-27
+
+#### Added
+
+- `spip-docs-assemble`: several Zensical configurations in one branch (`SPIP_DOCS_CONFIGS`), each one published in
+  its subdirectory, with its own versions; `<branch>:<version>` in `SPIP_DOCS_VERSIONS`, to publish a branch under
+  another name; version aliases (`SPIP_DOCS_ALIASES`)
+  ([spip-league/gitlab-ci#13](https://git.spip.net/spip-league/gitlab-ci/-/issues/13)).
+
 ### 1.2.4 - 2026-12-26
 
 #### Changed
